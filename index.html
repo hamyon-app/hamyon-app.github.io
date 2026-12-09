@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hamyon daily budget</title>
-<meta name="description" content="Daily expense tracker in so'm. Log what you spend and see how much you can still spend today.">
+<title>Hamyon — kunlik xarajatlar hisobi va byudjet | Учёт расходов</title>
+<meta name="description" content="Hamyon — bepul kunlik xarajatlar hisobi ilovasi. Oylik byudjetni kiriting va bugun qancha soʻm sarflash mumkinligini biling. Бесплатный учёт расходов в сумах. Free daily budget app for Uzbekistan.">
+<meta name="google-site-verification" content="ThSwbJ6qlftFS8d_eq36L83s40kN1vFQJLTnkptEWqs">
+<link rel="canonical" href="https://baxtiyorovvulugbek-ai.github.io/Hamyon/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hamyon — kunlik xarajatlar hisobi">
+<meta property="og:description" content="Bugun qancha sarflash mumkinligini biling. Bepul, oflayn ishlaydi. Учёт расходов в сумах.">
+<meta property="og:url" content="https://baxtiyorovvulugbek-ai.github.io/Hamyon/">
+<meta property="og:image" content="https://baxtiyorovvulugbek-ai.github.io/Hamyon/icon-512.png">
 <meta name="theme-color" content="#1b45c9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -159,6 +166,17 @@ h2{font-size:19px;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
  <p class="store" id="store"></p>
  <div class="bk"><button id="exp" type="button"></button><label class="imp"><span id="impL"></span><input type="file" id="imp" accept="application/json,.json" hidden></label></div>
 </section>
+<style>
+.about{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;font-size:14px;color:var(--mute)}
+.about h2{font-size:15px;color:var(--ink);margin:0 0 4px}
+.about p{margin:0}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="about">
+ <div lang="uz"><h2>Hamyon — kunlik xarajatlar hisobi</h2><p>Bepul byudjet ilovasi: oylik byudjetingizni kiriting, xarajatlarni soʻmda yozib boring va bugun qancha sarflash mumkinligini biling. Nasiya, kommunal toʻlovlar va boshqa toifalar. Telefonga oʻrnatiladi va internetsiz ishlaydi.</p></div>
+ <div lang="ru"><h2>Hamyon — учёт расходов в сумах</h2><p>Бесплатное приложение для бюджета: задайте бюджет на месяц, записывайте расходы и узнайте, сколько можно потратить сегодня. Рассрочка, счета и другие категории. Устанавливается на телефон и работает без интернета.</p></div>
+ <div lang="en"><h2>Hamyon — daily budget app</h2><p>A free expense tracker for Uzbekistan: set a monthly budget, log spending in so'm, and see how much you can still spend today. Installs on your phone and works offline.</p></div>
+</footer>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo"></button></div>
 
 <script>

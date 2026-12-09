@@ -1,6 +1,6 @@
 # Hamyon: daily budget
 
-**Live app:** https://baxtiyorovvulugbek-ai.github.io/Hamyon/
+**Live app:** https://hamyon-app.github.io
 
 Hamyon is a free daily expense tracker for Uzbekistan. Set a monthly budget in so'm, log what you spend in a few taps, and Hamyon tells you how much you can still spend **today** to stay on track.
 

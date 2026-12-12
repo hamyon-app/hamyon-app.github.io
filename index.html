@@ -95,13 +95,15 @@ button{cursor:pointer}
    <div class="seg" id="seasons" role="group"></div>
    <div class="seg langs" id="langs" role="group" aria-label="Language"><button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
   </div>
-  <div class="hgrid">
+   <p class="tag" id="tag"></p>
+   <div class="hgrid">
    <div>
     <p class="lbl" id="leftLbl"></p>
     <p class="big nw" id="left">—</p>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
     <p class="ofl" id="ofl"></p>
-    <div class="pills"><span class="pill" id="streak"></span><span class="pill" id="cmp" hidden></span></div>
+    <details class="how" id="how"><summary id="howS"></summary><p id="howT"></p></details>
+    <div class="pills"><span class="pill" id="streak"></span><span class="pill" id="upc" hidden></span><span class="pill" id="cmp" hidden></span></div>
    </div>
    <div class="tiles">
     <div><b class="nw" id="fMonth">—</b><span id="fMonthL"></span></div>
@@ -212,6 +214,23 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
 </style>
 <main>
  <p id="sampleNote" class="sample wide" hidden></p>
+ <section class="card wide wel" id="welcome" aria-labelledby="welT" hidden>
+  <h2 id="welT"></h2>
+  <p class="muted" id="welLead"></p>
+  <form id="welF" autocomplete="off">
+   <p class="sub" id="welQ1"></p>
+   <label class="amt" style="margin-top:8px"><input id="welInc" inputmode="numeric" placeholder="0" enterkeyhint="done"><span class="cur"></span></label>
+   <p class="hint" id="welH1"></p>
+   <div class="chips" id="welAmts"></div>
+   <p class="sub" id="welQ2"></p>
+   <label class="amt" style="margin-top:8px"><input id="welSav" inputmode="numeric" placeholder="0" enterkeyhint="done"><span class="cur"></span></label>
+   <div class="chips" id="welPct" role="group"></div>
+   <p class="wprev" id="welPrev" aria-live="polite" hidden></p>
+   <button class="go" id="welGo" disabled></button>
+  </form>
+  <p class="hint" id="welPriv"></p>
+  <button type="button" class="txt" id="welBak"></button>
+ </section>
  <section class="inst wide" id="inst" hidden><span class="ic" aria-hidden="true">📲</span><div><b id="instT"></b><span id="instD"></span></div><button class="go" id="instB" type="button"></button><button class="txt" id="instX" type="button"></button></section>
  <p class="ins wide" id="insight"><span class="ic" id="insI" aria-hidden="true"></span><span><b id="insL"></b><span id="insT"></span></span></p>
  <section class="card" id="addCard" aria-labelledby="addH">
@@ -264,6 +283,18 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
 </main>
 <style>
 .bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:-6px}
+/* first visit: a short setup instead of example numbers */
+.tag{display:none;font-size:clamp(24px,4.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:0 0 8px;max-width:18em}
+body.setup .tag{display:block}
+body.setup .hgrid,body.setup .fab{display:none!important}
+body.setup main>*:not(#welcome):not(.bk){display:none!important}
+body.setup .bk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wel{max-width:600px;width:100%;justify-self:center}.wel h2{font-size:24px;margin-bottom:6px}
+.wprev{background:var(--soft);border-radius:14px;padding:12px 16px;margin:16px 0 0;font-weight:600;line-height:1.45}.wprev b{font-weight:800}.wprev small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:4px}
+.how{border:0;margin:6px 0 0;max-width:560px}
+.how summary{color:inherit;font-size:14px;font-weight:600;min-height:34px;margin:0;opacity:.85;text-decoration:underline;text-underline-offset:3px;width:max-content}
+.how summary::after,.how[open] summary::after{content:none}
+.how p{margin:4px 0 0;font-size:14px;font-weight:500;background:var(--tile);border-radius:12px;padding:8px 12px}
 .bk button,.imp{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:0 16px;min-height:44px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;cursor:pointer}
 .imp:focus-within{outline:3px solid var(--pri);outline-offset:2px}.imp input{position:absolute;opacity:0;width:1px;height:1px}
 .about{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px) 100px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;font-size:14px;color:var(--mute)}
@@ -283,7 +314,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
 const T={
 en:{left:"You can spend today",over:"Over today's limit by",ofl:(a,b)=>`${a} of ${b} spent today`,inMonth:"left this month",days:"days left",month:"Spending by day",avg:"plan",add:"Add expense",edit:"Edit expense",note:"Note (optional)",go:"Add",amount:"Amount",cancel:"Cancel",cats:"Where it went",save:"Save",hist:"History",tod:"Today",yes:"Yesterday",date:"Other date",empty:"No expenses this month.",sample:"These are example entries. Add your first expense and they disappear.",undo:"Undo",del:"Deleted",remove:"Delete",local:"Your data stays on this device only. Download a backup now and then.",exp:"Download backup",imp:"Restore backup",impOk:"Backup restored",impBad:"That file is not a Hamyon backup",cur:"so'm",
  sum:(i,s,r)=>s?`Salary ${i} − savings ${s} = ${r} to spend`:`${i} to spend this month`,
- sav:"Savings",spent:"Spent",free:"Free to spend",kept:"Set aside",plan:"Change salary and savings",inc:"Monthly salary",savM:"Save each month",gn:"Saving for (optional)",ga:"It costs (optional)",gnp:"Laptop",
+ sav:"Savings",spent:"Spent",free:"Free to spend",kept:"Set aside",plan:"Change salary and savings",inc:"Monthly salary",savM:"Save each month (in so'm)",gn:"Saving for (optional)",ga:"It costs (optional)",gnp:"Laptop",
  none:"Nothing set aside yet. Choose an amount and your daily limit adjusts to protect it.",ok:"On track. Your savings are untouched.",eat:(x,y)=>`You have spent ${x} of your savings. ${y} is still safe.`,gone:"This month's salary and savings are all spent.",
  goal:(n,m,d)=>`${n||"Your goal"}: ${m} ${m===1?"month":"months"} of saving, done in ${d}.`,per:(x)=>`You will have about ${x} a day to spend.`,bad:"Savings must be less than your salary.",prev:"Previous month",next:"Next month",
  streak:n=>`${n}-day streak under budget`,best:n=>`best ${n}`,noStreak:"Stay under today's limit to start a streak",ms:n=>`${n} days in a row under budget!`,
@@ -296,7 +327,7 @@ en:{left:"You can spend today",over:"Over today's limit by",ofl:(a,b)=>`${a} of 
  c:{food:"Food",cafe:"Cafe",transport:"Transport",shop:"Shopping",bills:"Bills",phone:"Phone & internet",nasiya:"Installments",fun:"Fun",other:"Other"}},
 ru:{left:"Сегодня можно потратить",over:"Перерасход сегодня",ofl:(a,b)=>`Потрачено ${a} из ${b} на сегодня`,inMonth:"осталось на месяц",days:"дн. осталось",month:"Расходы по дням",avg:"план",add:"Добавить расход",edit:"Изменить расход",note:"Заметка (необязательно)",go:"Добавить",amount:"Сумма",cancel:"Отмена",cats:"Куда ушли деньги",save:"Сохранить",hist:"История",tod:"Сегодня",yes:"Вчера",date:"Другая дата",empty:"В этом месяце расходов нет.",sample:"Это примеры. Добавьте свой первый расход, и они исчезнут.",undo:"Отменить",del:"Удалено",remove:"Удалить",local:"Данные хранятся только на этом устройстве. Иногда скачивайте резервную копию.",exp:"Скачать копию",imp:"Восстановить копию",impOk:"Копия восстановлена",impBad:"Это не файл копии Hamyon",cur:"сум",
  sum:(i,s,r)=>s?`Зарплата ${i} − накопления ${s} = ${r} на расходы`:`${i} на расходы в этом месяце`,
- sav:"Накопления",spent:"Потрачено",free:"Можно тратить",kept:"Отложено",plan:"Изменить зарплату и накопления",inc:"Зарплата в месяц",savM:"Откладывать в месяц",gn:"На что коплю (необязательно)",ga:"Сколько стоит (необязательно)",gnp:"Ноутбук",
+ sav:"Накопления",spent:"Потрачено",free:"Можно тратить",kept:"Отложено",plan:"Изменить зарплату и накопления",inc:"Зарплата в месяц",savM:"Откладывать в месяц (в сумах)",gn:"На что коплю (необязательно)",ga:"Сколько стоит (необязательно)",gnp:"Ноутбук",
  none:"Пока ничего не отложено. Укажите сумму, и дневной лимит изменится, чтобы её сберечь.",ok:"Всё по плану. Накопления не тронуты.",eat:(x,y)=>`Вы потратили ${x} из накоплений. Ещё ${y} в сохранности.`,gone:"Зарплата и накопления этого месяца потрачены.",
  goal:(n,m,d)=>`${n||"Ваша цель"}: копить ${m} мес., готово — ${d}.`,per:(x)=>`На расходы останется около ${x} в день.`,bad:"Накопления должны быть меньше зарплаты.",prev:"Предыдущий месяц",next:"Следующий месяц",
  streak:n=>`${n} дн. подряд в рамках бюджета`,best:n=>`рекорд ${n}`,noStreak:"Уложитесь в лимит сегодня, чтобы начать серию",ms:n=>`${n} дней подряд в рамках бюджета!`,
@@ -309,7 +340,7 @@ ru:{left:"Сегодня можно потратить",over:"Перерасхо
  c:{food:"Продукты",cafe:"Кафе",transport:"Транспорт",shop:"Покупки",bills:"Счета",phone:"Связь",nasiya:"Рассрочка",fun:"Развлечения",other:"Другое"}},
 uz:{left:"Bugun sarflash mumkin",over:"Bugungi limitdan oshdi",ofl:(a,b)=>`Bugun ${b} limitdan ${a} sarflandi`,inMonth:"oy oxirigacha qoldi",days:"kun qoldi",month:"Kunlar boʻyicha xarajat",avg:"reja",add:"Xarajat qoʻshish",edit:"Xarajatni oʻzgartirish",note:"Izoh (ixtiyoriy)",go:"Qoʻshish",amount:"Summa",cancel:"Bekor qilish",cats:"Pul qayerga ketdi",save:"Saqlash",hist:"Tarix",tod:"Bugun",yes:"Kecha",date:"Boshqa sana",empty:"Bu oyda xarajat yoʻq.",sample:"Bular namuna yozuvlar. Birinchi xarajatingizni qoʻshsangiz, ular yoʻqoladi.",undo:"Qaytarish",del:"Oʻchirildi",remove:"Oʻchirish",local:"Maʼlumotlar faqat shu qurilmada saqlanadi. Vaqti-vaqti bilan zaxira nusxa yuklab oling.",exp:"Zaxira nusxani yuklash",imp:"Zaxiradan tiklash",impOk:"Zaxira tiklandi",impBad:"Bu Hamyon zaxira fayli emas",cur:"soʻm",
  sum:(i,s,r)=>s?`Maosh ${i} − jamgʻarma ${s} = ${r} sarflash uchun`:`Bu oy sarflash uchun ${i}`,
- sav:"Jamgʻarma",spent:"Sarflandi",free:"Sarflash mumkin",kept:"Olib qoʻyilgan",plan:"Maosh va jamgʻarmani oʻzgartirish",inc:"Oylik maosh",savM:"Har oy jamgʻarish",gn:"Nima uchun (ixtiyoriy)",ga:"Narxi (ixtiyoriy)",gnp:"Noutbuk",
+ sav:"Jamgʻarma",spent:"Sarflandi",free:"Sarflash mumkin",kept:"Olib qoʻyilgan",plan:"Maosh va jamgʻarmani oʻzgartirish",inc:"Oylik maosh",savM:"Har oy jamgʻarish (soʻmda)",gn:"Nima uchun (ixtiyoriy)",ga:"Narxi (ixtiyoriy)",gnp:"Noutbuk",
  none:"Hali jamgʻarma yoʻq. Summani kiriting, kunlik limit uni saqlab qolishga moslashadi.",ok:"Hammasi rejada. Jamgʻarmangizga tegilmagan.",eat:(x,y)=>`Jamgʻarmadan ${x} sarfladingiz. ${y} hali joyida.`,gone:"Bu oydagi maosh va jamgʻarma toʻliq sarflandi.",
  goal:(n,m,d)=>`${n||"Maqsadingiz"}: ${m} oy jamgʻarasiz, ${d}da tayyor.`,per:(x)=>`Kuniga taxminan ${x} sarflashingiz mumkin.`,bad:"Jamgʻarma maoshdan kam boʻlishi kerak.",prev:"Oldingi oy",next:"Keyingi oy",
  streak:n=>`${n} kun ketma-ket byudjetda`,best:n=>`rekord ${n}`,noStreak:"Seriyani boshlash uchun bugungi limitdan oshmang",ms:n=>`${n} kun ketma-ket byudjetda!`,
@@ -344,7 +375,24 @@ uz:{instT:"Hamyonni telefoningizga oʻrnating",instD:"Bosh ekrandan ilova kabi o
  rep:"Har oy takrorlash",recH:"Doimiy toʻlovlar",recNone:"Hozircha yoʻq. Ijara, internet yoki nasiyani qoʻshayotganda “Har oy takrorlash”ni belgilang.",recDay:d=>`har oyning ${d}-sanasida`,recAdded:n=>`${n} ta doimiy toʻlov qoʻshildi`,recDel:"Takrorlashni toʻxtatish",
  shH:"Oy yakuni",shD:"Oyingiz haqida rasm — Telegram yoki Instagramda ulashing.",shB:"Ulashish",shDl:"Rasmni yuklab olish",spentL:"Sarflandi",savedL:"Maoshdan qoldi",overL:"Maoshdan oshdi",topL:"Eng koʻp xarajat",bestL:n=>`Eng uzun seriya: ${n} kun`,soFar:"hozircha",shMsg:"Hamyondagi oyim",
  more:[["🍲","Haftasiga 3 marta kafe oʻrniga uyda ovqat qilish oyiga 300 000+ soʻm tejaydi."],["💸","Kartadan kartaga pul oʻtkazishdan oldin komissiya bor-yoʻqligini tekshiring."],["🧺","Bozorda avval 2–3 ta rastadagi narxni solishtiring — farq katta boʻlishi mumkin."],["🎉","Toʻy va bayramlar katta xarajat. Toʻyona uchun har oy ozgina ajratib boring."],["🛡️","Zaxira jamgʻarma yarating. Maqsad — 3 oylik xarajat."],["🏷️","Chegirma faqat baribir olmoqchi boʻlgan narsangizga boʻlsa, tejash hisoblanadi."],["🚌","Metro va avtobus taksidan ancha arzon. Haftada 2 marta almashtirish ham sezilarli tejaydi."],["🍔","Och qorin bilan doʻkonga bormang — keragidan koʻp olasiz."],["✍️","Har bir xarajatni, hatto kichigini ham yozing. Pul aynan maydalarda koʻp ketadi."],["🎯","Jamgʻarmangizga nom bering. “Noutbuk uchun” deb yigʻish osonroq."],["🔄","Oyiga bir marta “Pul qayerga ketdi” boʻlimini koʻrib, bitta toifani qisqartiring."],["🧮","Nasiyadan oldin toʻliq narxni hisoblang: oylik toʻlov × oylar soni."],["💡","Chiroqni oʻchiring, zaryadlovchini rozetkadan chiqaring — kommunal toʻlov kamayadi."],["🥤","Kuniga bir shisha suv — oyiga taxminan 90 000 soʻm. Oʻz idishingiz tez oʻzini oqlaydi."],["🤝","Qarzga faqat qaytmasa ham qiynalmaydigan summani bering."],["📭","Doʻkonlar xabarnomalaridan obunani bekor qiling: reklama kam — keraksiz xarid kam."],["🗓️","Toʻlovlarni har oy bir kunda qiling — kutilmagan xarajat boʻlmaydi."],["🍱","Maktab yoki ishga ovqat olib borish oʻylagandan koʻproq tejaydi."],["⏱️","Oʻzingizdan soʻrang: bu xarid necha soatlik mehnatga teng?"],["🎁","Sovgʻalarni oldindan rejalashtiring — oxirgi daqiqada ular qimmatroq."],["📈","Daromad oshdimi? Avval jamgʻarmani, keyin xarajatni oshiring."],["🧹","Ishlatilmaydigan narsalarni soting — bu shkafda yotgan pul."],["🧊","Haftalik ovqat rejasini tuzing — kamroq mahsulot isrof boʻladi."],["🌙","Kechasi katta xarid qilgingiz keldimi? Ertalabgacha kuting."]]}};
-for(const l in X){Object.assign(T[l],X[l])}
+/* first-visit setup, explanations, upcoming bills; "salary" became "income" so students with a stipend or allowance fit too */
+const W={
+en:{welT:"Welcome to Hamyon",welLead:"Tell Hamyon how much money you live on each month. It turns that into one simple number: how much you can spend today.",welQ1:"How much money do you get per month?",welH1:"Salary, stipend, money from parents: whatever you live on.",welQ2:"How much of it do you want to save (in so'm)?",wNo:"Nothing",
+ wPrev:x=>`You can spend about <b>${x}</b> a day.`,wPart:(x,m)=>`This month has already started, so Hamyon counts only the days left: ${x} for the rest of ${m}.`,welGo:"Start",welPriv:"No sign-up, no bank login. Your data stays on this phone.",welBak:"I have a backup file",wDone:"All set. Log your first expense here.",
+ tag:"Know how much you can spend today.",howS:"How is this counted?",how:(r,s,u,d,l)=>`(${r} to spend this month − ${s} spent before today${u?" − "+u+" for upcoming bills":""}) ÷ ${d} ${d===1?"day":"days"} left = ${l} a day`,
+ upc:x=>`${x} kept for upcoming bills`,tmr:x=>`No stress: tomorrow's limit will be ${x}`,firstM:(x,m)=>`${x} to spend for the rest of ${m} (your first month with Hamyon)`,
+ inc:"Monthly income",plan:"Change income and savings",sum:(i,s,r)=>s?`Income ${i} − savings ${s} = ${r} to spend`:`${i} to spend this month`,gone:"This month's income and savings are all spent.",bad:"Savings must be less than your income.",savedL:"Left from income",overL:"Over income by",empty:"No expenses here yet."},
+ru:{welT:"Добро пожаловать в Hamyon",welLead:"Укажите, сколько денег у вас на месяц. Hamyon превратит это в одно простое число: сколько можно потратить сегодня.",welQ1:"Сколько денег вы получаете в месяц?",welH1:"Зарплата, стипендия, деньги от родителей — то, на что вы живёте.",welQ2:"Сколько из них хотите откладывать (в сумах)?",wNo:"Ничего",
+ wPrev:x=>`Можно тратить около <b>${x}</b> в день.`,wPart:(x,m)=>`Месяц уже идёт, поэтому Hamyon считает только оставшиеся дни: ${x} до конца ${m}.`,welGo:"Начать",welPriv:"Без регистрации и входа в банк. Данные хранятся только на этом телефоне.",welBak:"У меня есть файл копии",wDone:"Готово. Запишите первый расход здесь.",
+ tag:"Знайте, сколько можно потратить сегодня.",howS:"Как это считается?",how:(r,s,u,d,l)=>`(${r} на расходы в месяц − ${s} потрачено до сегодня${u?" − "+u+" на предстоящие платежи":""}) ÷ ${d} дн. = ${l} в день`,
+ upc:x=>`${x} отложено на предстоящие платежи`,tmr:x=>`Не страшно: завтрашний лимит — ${x}`,firstM:(x,m)=>`${x} на расходы до конца ${m} (первый месяц в Hamyon)`,
+ inc:"Доход в месяц",plan:"Изменить доход и накопления",sum:(i,s,r)=>s?`Доход ${i} − накопления ${s} = ${r} на расходы`:`${i} на расходы в этом месяце`,gone:"Доход и накопления этого месяца потрачены.",bad:"Накопления должны быть меньше дохода.",savedL:"Осталось от дохода",overL:"Сверх дохода",empty:"Расходов пока нет."},
+uz:{welT:"Hamyonga xush kelibsiz",welLead:"Har oy qancha pulga yashashingizni kiriting. Hamyon uni bitta oddiy raqamga aylantiradi: bugun qancha sarflash mumkin.",welQ1:"Oyiga qancha pul olasiz?",welH1:"Maosh, stipendiya, ota-onadan pul — nimaga yashasangiz.",welQ2:"Undan qanchasini jamgʻarmoqchisiz (soʻmda)?",wNo:"Hech narsa",
+ wPrev:x=>`Kuniga taxminan <b>${x}</b> sarflashingiz mumkin.`,wPart:(x,m)=>`Bu oy allaqachon boshlangan, shuning uchun Hamyon faqat qolgan kunlarni hisoblaydi: ${m} oxirigacha ${x}.`,welGo:"Boshlash",welPriv:"Roʻyxatdan oʻtish va bankka kirish shart emas. Maʼlumotlar faqat shu telefonda.",welBak:"Menda zaxira fayli bor",wDone:"Tayyor. Birinchi xarajatingizni shu yerga yozing.",
+ tag:"Bugun qancha sarflash mumkinligini biling.",howS:"Bu qanday hisoblanadi?",how:(r,s,u,d,l)=>`(oyga ${r} − bugungacha sarflangan ${s}${u?" − kelgusi toʻlovlar uchun "+u:""}) ÷ ${d} kun = kuniga ${l}`,
+ upc:x=>`${x} kelgusi toʻlovlar uchun ajratilgan`,tmr:x=>`Xavotir olmang: ertangi limit ${x}`,firstM:(x,m)=>`${m} oxirigacha sarflash uchun ${x} (Hamyondagi birinchi oyingiz)`,
+ inc:"Oylik daromad",plan:"Daromad va jamgʻarmani oʻzgartirish",sum:(i,s,r)=>s?`Daromad ${i} − jamgʻarma ${s} = ${r} sarflash uchun`:`Bu oy sarflash uchun ${i}`,gone:"Bu oydagi daromad va jamgʻarma toʻliq sarflandi.",bad:"Jamgʻarma daromaddan kam boʻlishi kerak.",savedL:"Daromaddan qoldi",overL:"Daromaddan oshdi",empty:"Hozircha xarajat yoʻq."}};
+for(const l in X){Object.assign(T[l],X[l],W[l])}
 /* words that point to a category in quick add, all three languages and common slang */
 const KW={food:["oziq","ovqat","non","bozor","market","korzinka","makro","havas","sut","go'sht","goʻsht","meva","продукт","еда","хлеб","рынок","базар","молоко","мясо","food","grocer","bread","milk","market"],
  cafe:["kafe","kofe","choy","restoran","lavash","burger","shashlik","somsa","tushlik","кафе","кофе","чай","ресторан","обед","шашлык","cafe","coffee","tea","lunch","dinner","restaurant","pizza"],
@@ -371,9 +419,18 @@ let lang=ls.get("hy_lang")||"uz",budget=ls.get("hy_budget")||3000000,save=ls.get
 if(!T[lang])lang="uz";
 let cat="food",when="t",editing=null,off=0,peek=null;
 let lims=ls.get("hy_lims")||{},defs=ls.get("hy_defs")||{},recs=ls.get("hy_recs")||[],rskip=ls.get("hy_rskip")||[],deferred=null;
-let items=null,undoFn=null,toastTimer=0,curLeft=0,curStreak=0;
-const isSample=()=>!(items&&items.length);
-const saving=()=>Math.min(save==null?(isSample()?Math.round(budget/6/1000)*1000:0):save,budget);
+let items=null,undoFn=null,toastTimer=0,curLeft=0,curStreak=0,start=ls.get("hy_start"),wInc=0,wSav=null;
+/* ready-made savings amounts in so'm (people think in money, not percent): 10%..70% of income, rounded */
+const savOpts=i=>[...new Set([10,20,30,40,50,60,70].map(p=>Math.round(i*p/100/10000)*10000).filter(v=>v>0&&v<i))];
+const wSavNow=()=>wSav==null?(savOpts(wInc)[0]||0):Math.min(wSav,wInc);
+const isSample=()=>false;
+const inSetup=()=>ls.get("hy_budget")==null&&!(items&&items.length);
+const saving=()=>Math.min(save||0,budget);
+/* the month a person starts with Hamyon only counts the days from that day on, so the daily number is not inflated */
+function mb(y,m){const D=dim(y,m);let days=D;if(start&&start.slice(0,7)===y+"-"+pad(m+1))days=D-(+start.slice(8))+1;const f=days/D,B=budget*f,S=saving()*f;return{B,S,room:B-S,days}}
+/* recurring payments still to come this month are set aside before the daily limit is worked out */
+function upcoming(){const n=new Date(),Y=n.getFullYear(),M=n.getMonth(),ym=Y+"-"+pad(M+1),td=n.getDate();let u=0;
+ recs.forEach(r=>{if(r.from>ym)return;const d=Math.min(r.day,dim(Y,M));if(d<=td)return;const id="r"+r.id+"_"+ym;if(rskip.includes(id)||(items||[]).some(x=>x.id===id))return;u+=r.amt});return u}
 
 /* seasons */
 const SEASONS=["winter","spring","summer","autumn"];
@@ -419,22 +476,7 @@ function drawScene(){
  $("fall").innerHTML=Array.from({length:F[0]},()=>{const z=s==="winter"?3+R()*5:9+R()*6,d=9+R()*10;return`<i style="left:${(R()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${(z*F[3]).toFixed(1)}px;background:${F[1]};border-radius:${F[2]};opacity:${(.45+R()*.4).toFixed(2)};--dx:${Math.round(R()*120-60)}px;--r:${s==="winter"?0:Math.round(R()*700)}deg;animation-duration:${d.toFixed(1)}s;animation-delay:-${(R()*d).toFixed(1)}s"></i>`}).join("");
 }
 
-/* example data for a first visit: last month and this month, so every part of the page has something to show */
-function sample(){
- const now=new Date(),y=now.getFullYear(),m=now.getMonth(),td=now.getDate(),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
- const picks=[["food",35,90],["transport",3,12],["cafe",25,70],["shop",40,180],["food",20,60],["fun",30,80]];
- const sv=save==null?budget/6:Math.min(save,budget),room=budget-sv;
- [[-1,0,1.04],[0,td-1,.9]].forEach(([o,lastDay,fill])=>{
-  const md=new Date(y,m+o,1),Y=md.getFullYear(),M=md.getMonth(),D=dim(Y,M),upto=lastDay||D,part=[];
-  const push=(d,k,a,c)=>part.push({id:"s"+o+"_"+d+"_"+k,amt:a,cat:c,note:"",day:dkey(new Date(Y,M,d)),ts:d*100+k});
-  for(let d=1;d<=upto;d++){const n=1+Math.floor(r()*3);for(let k=0;k<n;k++){const p=picks[Math.floor(r()*picks.length)];push(d,k,p[1]+r()*(p[2]-p[1]),p[0])}if(d===3)push(d,8,190,"bills");if(d===5)push(d,8,160,"nasiya");if(d===2)push(d,8,50,"phone")}
-  const tot=part.reduce((a,e)=>a+e.amt,0)||1,k=room*fill*upto/D/tot;
-  part.forEach(e=>e.amt=Math.max(1000,Math.round(e.amt*k/1000)*1000));out.push(...part)});
- const D=dim(y,m),push=(k,a,c)=>out.push({id:"s0_"+td+"_"+k,amt:a,cat:c,note:"",day:dkey(now),ts:td*100+k});
- push(0,Math.max(1000,Math.round(room/D*.35/1000)*1000),"cafe");push(1,Math.max(1000,Math.round(room/D*.08/1000)*1000),"transport");
- return out;
-}
-const shown=()=>isSample()?sample():items;
+const shown=()=>items||[];
 const dayName=k=>{const t=T[lang],n=new Date(),m=+k.slice(5,7)-1;return k===dkey(n)?t.tod:k===dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1))?t.yes:t.d(+k.slice(8),(t.mg||t.m)[m])};
 const whenDay=()=>{const n=new Date();return when==="t"?dkey(n):when==="y"?dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)):when};
 const monName=i=>{const t=T[lang];return lang==="ru"?t.mp[i]:lang==="uz"?t.m[i].toLowerCase():t.m[i]};
@@ -450,16 +492,17 @@ const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const cmpText=(c,sofar)=>{const t=T[lang];return cap(c.same?t.same(c.name):t.cmp(c.more,num(c.d)+" "+t.cur,c.pc,c.name,sofar))};
 
 /* days in a row, ending yesterday, where spending stayed within that month's daily plan */
-function pastStreak(all,room){
+function pastStreak(all,rm){
  if(!all.length)return 0;const by={};let first="9";all.forEach(e=>{by[e.day]=(by[e.day]||0)+e.amt;if(e.day<first)first=e.day});
  const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);let s=0;
- while(dkey(d)>=first&&s<1000){if((by[dkey(d)]||0)>room/dim(d.getFullYear(),d.getMonth()))break;s++;d.setDate(d.getDate()-1)}
+ while(dkey(d)>=first&&s<1000){if((by[dkey(d)]||0)>rm/dim(d.getFullYear(),d.getMonth()))break;s++;d.setDate(d.getDate()-1)}
  return s;
 }
 
 function render(){
  drawScene();
- const t=T[lang],set=(id,v)=>$(id).textContent=v,S=saving(),room=budget-S;document.documentElement.lang=lang;
+ const t=T[lang],set=(id,v)=>$(id).textContent=v;document.documentElement.lang=lang;
+ const su=inSetup();document.body.classList.toggle("setup",su);$("welcome").hidden=!su;set("tag",t.tag);if(su)renderWelcome();
  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
  $("seasons").setAttribute("aria-label",t.season);
  $("seasons").innerHTML=SEASONS.map(s=>`<button data-s="${s}" aria-pressed="${s===(peek||seasonNow())}" aria-label="${t.sn[s]}" title="${t.sn[s]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s]}</svg></button>`).join("");
@@ -471,20 +514,22 @@ function render(){
  document.querySelectorAll(".cur").forEach(e=>e.textContent=t.cur);
 
  /* this month: salary - savings - spent before today, shared over the days left */
- const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.getDate(),D=dim(y,m),all=shown();
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.getDate(),D=dim(y,m),all=shown(),MB=mb(y,m),S=MB.S,room=MB.room,up=upcoming(),fullRoom=budget-saving();
  const pre=y+"-"+pad(m+1)+"-",tk=dkey(now);let spent=0,tdy=0;
  all.forEach(e=>{if(e.day.startsWith(pre)){spent+=e.amt;if(e.day===tk)tdy+=e.amt}});
- const dl=D-today+1,lim=Math.max(0,(room-(spent-tdy))/dl),left=lim-tdy;curLeft=left;
+ const dl=D-today+1,lim=Math.max(0,(room-(spent-tdy)-up)/dl),left=lim-tdy;curLeft=left;
  set("leftLbl",left<0?t.over:t.left);$("left").innerHTML=num(Math.abs(left))+"<small>"+esc(t.cur)+"</small>";
  $("hero").classList.toggle("over",left<0);
  $("prog").style.width=(lim>0?Math.min(100,tdy/lim*100):tdy>0?100:0)+"%";
- set("ofl",t.ofl(num(tdy),num(lim)+" "+t.cur));
- set("sum",t.sum(num(budget),S?num(S):0,num(room)));
- const eaten=Math.min(S,Math.max(0,spent-room)),kept=S-eaten,free=Math.max(0,room-spent);
+ set("ofl",left<0&&dl>1?t.tmr(num(Math.max(0,(room-spent-up)/(dl-1)))+" "+t.cur):t.ofl(num(tdy),num(lim)+" "+t.cur));
+ set("sum",MB.days<D?t.firstM(num(room)+" "+t.cur,lang==="ru"?t.mg[m]:lang==="uz"?t.m[m].toLowerCase():t.m[m]):t.sum(num(budget),S?num(S):0,num(room)));
+ set("howS",t.howS);set("howT",t.how(num(room),num(spent-tdy),up?num(up):0,dl,num(lim)+" "+t.cur));
+ $("upc").hidden=!up;if(up)$("upc").innerHTML=`🧾 <span>${esc(t.upc(num(up)+" "+t.cur))}</span>`;
+ const eaten=Math.min(S,Math.max(0,spent-room)),kept=S-eaten,free=Math.max(0,room-spent-up);
  set("fMonth",num(free));set("fDays",dl);set("fKept",num(kept));
 
  /* streak */
- const st=left>=0?pastStreak(all,room)+1:0;curStreak=st;
+ const st=left>=0?pastStreak(all,fullRoom)+1:0;curStreak=st;
  let best=Math.max(ls.get("hy_best")||0,isSample()?0:st);if(!isSample())ls.set("hy_best",best);
  $("streak").innerHTML=st?`🔥 <span>${esc(t.streak(st))}</span>`+(best>st?` <span style="opacity:.7">· ${esc(t.best(best))}</span>`:""):`🎯 <span>${esc(t.noStreak)}</span>`;
  if(!isSample()&&MS.includes(st)&&ls.get("hy_cel")!==st+tk){ls.set("hy_cel",st+tk);setTimeout(()=>{toast("🎉 "+t.ms(st),false,"good");confetti()},400)}
@@ -502,13 +547,13 @@ function render(){
 
  /* savings card */
  $("safe").innerHTML=num(kept)+` <small style="font-size:.5em;font-weight:600;color:var(--mute)">${esc(t.cur)}</small>`;
- const w=v=>`style="width:${v/budget*100}%"`,sp=Math.min(spent,room);
+ const w=v=>`style="width:${v/(MB.B||1)*100}%"`,sp=Math.min(spent,room);
  $("stack").innerHTML=[[sp,"c1"],[free,"c2"],[eaten,"c4"],[kept,"c3"]].filter(a=>a[0]>0).map(a=>`<i class="${a[1]}" ${w(a[0])}></i>`).join("");
  $("key").innerHTML=[["c1",t.spent,spent],["c2",t.free,free],["c3",t.kept,kept]].map(a=>`<li><i class="${a[0]}"></i><span>${esc(a[1])}</span><b class="nw">${num(a[2])}</b></li>`).join("");
- set("stat",spent>=budget?t.gone:!S?t.none:eaten?t.eat(num(eaten),num(kept)):t.ok);$("stat").className="stat"+(eaten||spent>=budget?" bad":"");
- let g="";if(goal.a>0&&S>0){const n=Math.ceil(goal.a/S),e=new Date(y,m+n-1,1);g=t.goal(goal.n,n,(lang==="en"?t.m[e.getMonth()]+" "+e.getFullYear():lang==="ru"?t.m[e.getMonth()].toLowerCase()+" "+e.getFullYear():e.getFullYear()+"-yil "+t.m[e.getMonth()].toLowerCase()))}
+ set("stat",spent>=MB.B&&MB.B>0?t.gone:!S?t.none:eaten?t.eat(num(eaten),num(kept)):t.ok);$("stat").className="stat"+(eaten||spent>=MB.B&&MB.B>0?" bad":"");
+ let g="";if(goal.a>0&&saving()>0){const n=Math.ceil(goal.a/saving()),e=new Date(y,m+n-1,1);g=t.goal(goal.n,n,(lang==="en"?t.m[e.getMonth()]+" "+e.getFullYear():lang==="ru"?t.m[e.getMonth()].toLowerCase()+" "+e.getFullYear():e.getFullYear()+"-yil "+t.m[e.getMonth()].toLowerCase()))}
  set("goalTxt",g);
- if(!$("plan").contains(document.activeElement)&&!dirty){$("inc").value=num(budget);$("sav").value=S?num(S):"";$("gn").value=goal.n;$("ga").value=goal.a?num(goal.a):""}
+ if(!$("plan").contains(document.activeElement)&&!dirty){$("inc").value=num(budget);$("sav").value=saving()?num(saving()):"";$("gn").value=goal.n;$("ga").value=goal.a?num(goal.a):""}
  planHint();
 
  /* add form */
@@ -528,7 +573,7 @@ function render(){
  const vc=cur?null:compare(all,v.getFullYear(),v.getMonth(),0);$("vc").hidden=!vc;
  if(vc){$("vc").textContent=(vc.same?"":vc.more?"↑ ":"↓ ")+cmpText(vc,false);$("vc").className="vc"+(vc.same?"":vc.more?" up":" down")}
  const per=Array(vd+1).fill(0);mon.forEach(e=>per[+e.day.slice(8)]+=e.amt);
- const avg=room/vd,mx=Math.max(cur?avg*1.35:1,...per);let h="";
+ const avg=cur?room/MB.days:fullRoom/vd,mx=Math.max(cur?avg*1.35:1,...per);let h="";
  for(let d=1;d<=vd;d++){const fut=cur&&d>today,c=fut?"fut":cur&&per[d]>avg?"over":cur&&d===today?"now":"";h+=`<i class="${c}" style="height:${fut||!per[d]?"2px":Math.max(2,per[d]/mx*100)+"%"}" title="${d}: ${num(per[d])}"></i>`}
  if(cur)h+=`<div class="avg" style="bottom:${avg/mx*100}%"><span class="nw">${esc(t.avg)} ${num(avg)}</span></div>`;
  $("days").innerHTML=h;set("dlMid",Math.ceil(vd/2));set("dlEnd",vd);
@@ -542,10 +587,21 @@ function render(){
  const gr={};mon.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.ts-a.ts).forEach(e=>(gr[e.day]=gr[e.day]||[]).push(e));const sm=isSample();
  $("list").innerHTML=Object.keys(gr).map(d=>`<div class="day"><div class="dh"><span>${esc(dayName(d))}</span><span class="nw">${num(gr[d].reduce((a,e)=>a+e.amt,0))}</span></div>`+gr[d].map(e=>`<div class="row"><button class="e" data-ed="${esc(e.id)}" ${sm?"disabled":`title="${esc(t.edit)}"`}><span class="em" aria-hidden="true">${EM[e.cat]||"📦"}</span><span class="t">${esc(t.c[e.cat]||e.cat)}${e.note?`<em>${esc(e.note)}</em>`:""}</span><b class="nw">${num(e.amt)}</b></button>${sm?"":`<button class="x" data-del="${esc(e.id)}" aria-label="${esc(t.remove)}">×</button>`}</div>`).join("")+"</div>").join("")||none;
 }
+function renderWelcome(){
+ const t=T[lang],set=(id,v)=>$(id).textContent=v,n=new Date(),D=dim(n.getFullYear(),n.getMonth()),dl=D-n.getDate()+1;
+ for(const k of["welT","welLead","welQ1","welH1","welQ2","welGo","welPriv","welBak"])set(k,t[k]);
+ if(document.activeElement!==$("welInc"))$("welInc").value=wInc?num(wInc):"";$("welInc").setAttribute("aria-label",t.welQ1);
+ $("welAmts").innerHTML=[1000000,2000000,3000000,5000000].map(a=>`<button type="button" class="nw" data-wa="${a}" aria-pressed="${wInc===a}">${num(a)}</button>`).join("");
+ const sv=wSavNow();if(document.activeElement!==$("welSav"))$("welSav").value=sv?num(sv):"";$("welSav").setAttribute("aria-label",t.welQ2);
+ $("welPct").innerHTML=[0,...savOpts(wInc)].map(v=>`<button type="button" class="nw" data-wp="${v}" aria-pressed="${sv===v}">${v?num(v):esc(t.wNo)}</button>`).join("");
+ const room=wInc-sv;$("welGo").disabled=!wInc||sv>=wInc;$("welPrev").hidden=!wInc;
+ if(wInc){const mn=lang==="ru"?t.mg[n.getMonth()]:lang==="uz"?t.m[n.getMonth()].toLowerCase():t.m[n.getMonth()];
+  $("welPrev").innerHTML=t.wPrev(esc(num(room/D)+" "+t.cur))+(dl<D?"<small>"+esc(t.wPart(num(room*dl/D)+" "+t.cur,mn))+"</small>":"")}
+}
 let dirty=false;
 function planHint(){
  const t=T[lang],i=parse($("inc").value),s=parse($("sav").value),n=new Date(),bad=!i||s>=i;
- $("pct").innerHTML=[10,20,30].map(p=>`<button type="button" data-p="${p}" aria-pressed="${!!i&&s===Math.round(i*p/100/1000)*1000}">${p}%</button>`).join("");
+ $("pct").innerHTML=savOpts(i).map(v=>`<button type="button" class="nw" data-p="${v}" aria-pressed="${s===v}">${num(v)}</button>`).join("");
  $("planT").textContent=bad?t.bad:t.per(num((i-s)/dim(n.getFullYear(),n.getMonth())));$("planT").className="stat"+(bad?" bad":"");$("planGo").disabled=bad;
 }
 function keepLocal(){ls.set("hy_items",items)}
@@ -589,7 +645,7 @@ function drawCard(v,mon,tot,cur,cmp,best){
  fx(600,44);x.globalAlpha=.85;const mn=t.m[v.getMonth()]+" "+v.getFullYear()+(cur?" · "+t.soFar:"");x.fillText(mn,90,225);x.globalAlpha=1;
  fx(500,40);x.globalAlpha=.85;x.fillText(t.spentL,90,400);x.globalAlpha=1;
  fx(800,132);const sv=num(tot);x.fillText(sv,86,535);const sw=x.measureText(sv).width;fx(700,44);x.fillText(t.cur,100+sw,535);
- const left=budget-tot;fx(500,40);x.globalAlpha=.85;x.fillText(left>=0?t.savedL:t.overL,90,660);x.globalAlpha=1;
+ const left=mb(v.getFullYear(),v.getMonth()).B-tot;fx(500,40);x.globalAlpha=.85;x.fillText(left>=0?t.savedL:t.overL,90,660);x.globalAlpha=1;
  fx(800,96);const lv=num(Math.abs(left));x.fillText(lv,86,760);const lw=x.measureText(lv).width;fx(700,38);x.fillText(t.cur,100+lw,760);
  const by={};mon.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amt);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
  const line=(y,em,txt)=>{fx(600,36);const ws=txt.split(" "),ls2=[""];ws.forEach(w=>{const tr=(ls2[ls2.length-1]+" "+w).trim();if(x.measureText(tr).width>W-300&&ls2[ls2.length-1])ls2.push(w);else ls2[ls2.length-1]=tr});
@@ -653,7 +709,7 @@ $("list").addEventListener("click",e=>{const d=e.target.closest("[data-del]"),b=
  const x=items.find(i=>i.id===b.dataset.ed);if(!x)return;editing=x;cat=x.cat;when=x.day===dkey(new Date())?"t":x.day;$("amt").value=num(x.amt);$("note").value=x.note||"";$("go").disabled=false;render();$("addCard").scrollIntoView({block:"start"});$("amt").focus({preventScroll:true})});
 $("undo").addEventListener("click",()=>{if(undoFn){const f=undoFn;undoFn=null;f()}$("toast").classList.remove("on")});
 $("plan").addEventListener("input",()=>{dirty=true;planHint()});
-$("pct").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(!p)return;dirty=true;const v=Math.round(parse($("inc").value)*p.dataset.p/100/1000)*1000;$("sav").value=v?num(v):"";planHint()});
+$("pct").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(!p)return;dirty=true;const v=+p.dataset.p;$("sav").value=v?num(v):"";planHint()});
 $("plan").addEventListener("submit",e=>{e.preventDefault();const i=parse($("inc").value),s=parse($("sav").value);if(!i||s>=i)return;budget=i;save=s;goal={n:$("gn").value.trim().slice(0,30),a:parse($("ga").value)};dirty=false;document.activeElement.blur();$("planD").open=false;saveSettings();render()});
 $("mP").addEventListener("click",()=>{off--;render()});$("mX").addEventListener("click",()=>{off++;render()});
 $("langs").addEventListener("click",e=>{const l=e.target.dataset.l;if(l){lang=l;saveSettings();render()}});
@@ -682,11 +738,18 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
  c.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};--dx:${Math.round(Math.random()*160-80)}px;--r:${Math.round(Math.random()*720)}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s;animation-duration:${(1.4+Math.random()*1.2).toFixed(2)}s"></i>`).join("");
  document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
 
-items=ls.get("hy_items");$("planD").open=save==null;
+items=ls.get("hy_items");$("planD").open=save==null&&!inSetup();
 {const n=applyRecurring();render();if(n)toast(T[lang].recAdded(n))}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 
-$("exp").addEventListener("click",()=>{const data=JSON.stringify({app:"hamyon",v:3,budget,save,goal,lims,defs,recs,rskip,items:items||[]});
+$("welInc").addEventListener("input",e=>{wInc=parse(e.target.value);e.target.value=wInc?num(wInc):"";renderWelcome()});
+$("welAmts").addEventListener("click",e=>{const b=e.target.closest("[data-wa]");if(b){wInc=+b.dataset.wa;renderWelcome()}});
+$("welPct").addEventListener("click",e=>{const b=e.target.closest("[data-wp]");if(b){wSav=+b.dataset.wp;renderWelcome()}});
+$("welSav").addEventListener("input",e=>{wSav=parse(e.target.value);e.target.value=wSav?num(wSav):"";renderWelcome()});
+$("welBak").addEventListener("click",()=>$("imp").click());
+$("welF").addEventListener("submit",e=>{e.preventDefault();if(!wInc)return;if(wSavNow()>=wInc)return;budget=wInc;save=wSavNow();
+ start=dkey(new Date());ls.set("hy_start",start);$("planD").open=false;saveSettings();render();window.scrollTo(0,0);toast(T[lang].wDone,false,"good");setTimeout(()=>$("qa").focus({preventScroll:true}),300)});
+$("exp").addEventListener("click",()=>{const data=JSON.stringify({app:"hamyon",v:4,start,budget,save,goal,lims,defs,recs,rskip,items:items||[]});
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="hamyon-backup-"+dkey(new Date())+".json";document.body.appendChild(a);a.click();a.remove()});
 $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(d.app!=="hamyon"||!Array.isArray(d.items))throw 0;
@@ -694,7 +757,7 @@ $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)ret
   if(+d.budget>0)budget=+d.budget;if(typeof d.save==="number"&&d.save>=0)save=d.save;if(d.goal)goal={n:String(d.goal.n||"").slice(0,30),a:+d.goal.a||0};
   const okc=o=>{const r={};if(o&&typeof o==="object")for(const k of CATS)if(+o[k]>0)r[k]=+o[k];return r};lims=okc(d.lims);defs=okc(d.defs);
   recs=Array.isArray(d.recs)?d.recs.filter(r=>r&&r.id&&+r.amt>0&&/^\d{4}-\d\d$/.test(r.from)).map(r=>({id:String(r.id),amt:+r.amt,cat:CATS.includes(r.cat)?r.cat:"other",note:String(r.note||"").slice(0,60),day:Math.min(31,Math.max(1,+r.day||1)),from:r.from})):[];
-  rskip=Array.isArray(d.rskip)?d.rskip.map(String):[];
+  rskip=Array.isArray(d.rskip)?d.rskip.map(String):[];start=/^\d{4}-\d\d-\d\d$/.test(d.start)?d.start:null;ls.set("hy_start",start);
   stopEdit();dirty=false;keepLocal();saveSettings();render();toast(T[lang].impOk)}catch(err){toast(T[lang].impBad)}
  e.target.value=""});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

@@ -6,10 +6,11 @@ Hamyon is a free daily expense tracker for Uzbekistan. Set a monthly budget in s
 
 ## Features
 - 20-second setup: enter your monthly income (salary, stipend or allowance) and how much to save; no sign-up, no bank login
+- Payday cycle: your month runs from the day your money comes (e.g. the 10th) to the next one
 - Daily spending limit that adjusts automatically when you overspend or save
 - Upcoming recurring bills (rent, internet, nasiya) are set aside before the daily limit is worked out, so payday-to-bill-day surprises disappear
 - "How is this counted?" shows the exact formula behind today's number
-- Quick logging with preset amounts and categories, including nasiya (installments)
+- 3-second logging: amount, category, done. Date, note, repeat and one-line typing ("taksi 15k") sit under "More"
 - Chart of spending by day and by category
 - Uzbek, Russian and English
 - Installs on your phone's home screen and works offline

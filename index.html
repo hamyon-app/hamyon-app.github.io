@@ -225,6 +225,9 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
    <p class="sub" id="welQ2"></p>
    <label class="amt" style="margin-top:8px"><input id="welSav" inputmode="numeric" placeholder="0" enterkeyhint="done"><span class="cur"></span></label>
    <div class="chips" id="welPct" role="group"></div>
+   <p class="sub" id="welQ3"></p>
+   <div class="chips" id="welPay" role="group"></div>
+   <p class="hint" id="welH3"></p>
    <p class="wprev" id="welPrev" aria-live="polite" hidden></p>
    <button class="go" id="welGo" disabled></button>
   </form>
@@ -236,18 +239,21 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
  <section class="card" id="addCard" aria-labelledby="addH">
   <h2 id="addH"></h2>
   <form id="f" autocomplete="off">
-   <input class="f qa" id="qa" maxlength="80" enterkeyhint="done" autocapitalize="off">
-   <p class="qap" id="qap" aria-live="polite"></p>
    <label class="amt"><input id="amt" inputmode="numeric" placeholder="0" enterkeyhint="done"><span class="cur"></span></label>
    <div id="recW" hidden><p class="sub" id="recL"></p><div class="chips rec" id="recent"></div></div>
    <div class="chips" id="quick"></div>
    <div class="chips cats" id="chips" role="group"></div>
-   <p class="hint" id="defHint"></p>
-   <div class="chips" id="when" role="group"><button type="button" id="wT"></button><button type="button" id="wY"></button><input type="date" id="wD"></div>
-   <input class="f" id="note" maxlength="60" style="margin-top:10px">
-   <label class="chk"><input type="checkbox" id="rep"><span id="repL"></span></label>
    <button class="go" id="go" disabled></button>
    <button type="button" class="txt" id="cancel" hidden></button>
+   <details id="more"><summary id="moreS"></summary>
+    <div class="chips" id="when" role="group" style="margin-top:14px"><button type="button" id="wT"></button><button type="button" id="wY"></button><input type="date" id="wD"></div>
+    <input class="f" id="note" maxlength="60" style="margin-top:10px">
+    <label class="chk"><input type="checkbox" id="rep"><span id="repL"></span></label>
+    <p class="hint" id="defHint"></p>
+    <p class="sub" id="qaL"></p>
+    <input class="f qa" id="qa" maxlength="80" enterkeyhint="done" autocapitalize="off" style="margin-top:8px">
+    <p class="qap" id="qap" aria-live="polite"></p>
+   </details>
   </form>
  </section>
  <section class="card" aria-labelledby="savH">
@@ -262,6 +268,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
     <label><span id="incL"></span><input class="f" id="inc" inputmode="numeric"></label>
     <label><span id="savL"></span><input class="f" id="sav" inputmode="numeric" placeholder="0"></label>
     <div class="chips" id="pct"></div>
+    <label><span id="payL"></span><input class="f" id="payI" inputmode="numeric" maxlength="2" placeholder="1"></label>
     <label><span id="gnL"></span><input class="f" id="gn" maxlength="30"></label>
     <label><span id="gaL"></span><input class="f" id="ga" inputmode="numeric" placeholder="0"></label>
     <p class="stat" id="planT" role="status"></p>
@@ -272,7 +279,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
  <div class="mh wide"><button id="mP">‹</button><span id="mN" aria-live="polite"></span><button id="mX">›</button></div>
  <section class="card" aria-labelledby="dayH">
   <h2 id="dayH"></h2><p class="vc" id="vc" hidden></p><div class="days" id="days"></div>
-  <div class="dl"><span>1</span><span id="dlMid"></span><span id="dlEnd"></span></div>
+  <div class="dl"><span id="dl1">1</span><span id="dlMid"></span><span id="dlEnd"></span></div>
  </section>
  <section class="card" aria-labelledby="catH"><h2 id="catH"></h2><div id="cats"></div><details id="limD"><summary id="limS"></summary><form class="limf" id="limF" autocomplete="off"></form></details></section>
  <section class="card" aria-labelledby="recH"><h2 id="recH"></h2><div id="recs"></div></section>
@@ -283,6 +290,7 @@ summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary
 </main>
 <style>
 .bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:-6px}
+#more summary{font-size:15px}#more .qap{margin-top:6px}
 /* first visit: a short setup instead of example numbers */
 .tag{display:none;font-size:clamp(24px,4.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:0 0 8px;max-width:18em}
 body.setup .tag{display:block}
@@ -392,7 +400,18 @@ uz:{welT:"Hamyonga xush kelibsiz",welLead:"Har oy qancha pulga yashashingizni ki
  tag:"Bugun qancha sarflash mumkinligini biling.",howS:"Bu qanday hisoblanadi?",how:(r,s,u,d,l)=>`(oyga ${r} − bugungacha sarflangan ${s}${u?" − kelgusi toʻlovlar uchun "+u:""}) ÷ ${d} kun = kuniga ${l}`,
  upc:x=>`${x} kelgusi toʻlovlar uchun ajratilgan`,tmr:x=>`Xavotir olmang: ertangi limit ${x}`,firstM:(x,m)=>`${m} oxirigacha sarflash uchun ${x} (Hamyondagi birinchi oyingiz)`,
  inc:"Oylik daromad",plan:"Daromad va jamgʻarmani oʻzgartirish",sum:(i,s,r)=>s?`Daromad ${i} − jamgʻarma ${s} = ${r} sarflash uchun`:`Bu oy sarflash uchun ${i}`,gone:"Bu oydagi daromad va jamgʻarma toʻliq sarflandi.",bad:"Jamgʻarma daromaddan kam boʻlishi kerak.",savedL:"Daromaddan qoldi",overL:"Daromaddan oshdi",empty:"Hozircha xarajat yoʻq."}};
-for(const l in X){Object.assign(T[l],X[l],W[l])}
+/* payday cycle and the shorter add form */
+const P={
+en:{welQ3:"Which day of the month does your money come?",welH3:"Hamyon counts your month from that day to the next one.",payL:"Day your money comes",inPer:"left until payday",prevP:"the last pay period",
+ rest:m=>`for the rest of ${m}`,until:d=>`until ${d}`,firstM:(x,u)=>`${x} to spend ${u} (your first month with Hamyon)`,wPart:(x,u)=>`This month has already started, so Hamyon counts only the days left: ${x} ${u}.`,
+ moreS:"More: date, note, repeat",qaL:"Or type it in one line"},
+ru:{welQ3:"В какой день месяца приходят деньги?",welH3:"Hamyon будет считать месяц с этого дня до следующего.",payL:"День, когда приходят деньги",inPer:"осталось до зарплаты",prevP:"прошлом периоде",
+ rest:m=>`до конца ${m}`,until:d=>`до ${d}`,firstM:(x,u)=>`${x} на расходы ${u} (первый месяц в Hamyon)`,wPart:(x,u)=>`Месяц уже идёт, поэтому Hamyon считает только оставшиеся дни: ${x} ${u}.`,
+ moreS:"Ещё: дата, заметка, повтор",qaL:"Или одной строкой"},
+uz:{welQ3:"Pul oyning qaysi kuni keladi?",welH3:"Hamyon oyingizni shu kundan keyingi shu kungacha hisoblaydi.",payL:"Pul keladigan kun",inPer:"pul kelguncha qoldi",prevP:"oʻtgan",
+ rest:m=>`${m} oxirigacha`,until:d=>`${d}gacha`,firstM:(x,u)=>`${u} sarflash uchun ${x} (Hamyondagi birinchi oyingiz)`,wPart:(x,u)=>`Bu oy allaqachon boshlangan, shuning uchun Hamyon faqat qolgan kunlarni hisoblaydi: ${u} ${x}.`,
+ moreS:"Yana: sana, izoh, takrorlash",qaL:"Yoki bir qatorda yozing"}};
+for(const l in X){Object.assign(T[l],X[l],W[l],P[l])}
 /* words that point to a category in quick add, all three languages and common slang */
 const KW={food:["oziq","ovqat","non","bozor","market","korzinka","makro","havas","sut","go'sht","goʻsht","meva","продукт","еда","хлеб","рынок","базар","молоко","мясо","food","grocer","bread","milk","market"],
  cafe:["kafe","kofe","choy","restoran","lavash","burger","shashlik","somsa","tushlik","кафе","кофе","чай","ресторан","обед","шашлык","cafe","coffee","tea","lunch","dinner","restaurant","pizza"],
@@ -419,18 +438,29 @@ let lang=ls.get("hy_lang")||"uz",budget=ls.get("hy_budget")||3000000,save=ls.get
 if(!T[lang])lang="uz";
 let cat="food",when="t",editing=null,off=0,peek=null;
 let lims=ls.get("hy_lims")||{},defs=ls.get("hy_defs")||{},recs=ls.get("hy_recs")||[],rskip=ls.get("hy_rskip")||[],deferred=null;
-let items=null,undoFn=null,toastTimer=0,curLeft=0,curStreak=0,start=ls.get("hy_start"),wInc=0,wSav=null;
+let items=null,undoFn=null,toastTimer=0,curLeft=0,curStreak=0,start=ls.get("hy_start"),wInc=0,wSav=null,wPay=1;
 /* ready-made savings amounts in so'm (people think in money, not percent): 10%..70% of income, rounded */
 const savOpts=i=>[...new Set([10,20,30,40,50,60,70].map(p=>Math.round(i*p/100/10000)*10000).filter(v=>v>0&&v<i))];
 const wSavNow=()=>wSav==null?(savOpts(wInc)[0]||0):Math.min(wSav,wInc);
 const isSample=()=>false;
 const inSetup=()=>ls.get("hy_budget")==null&&!(items&&items.length);
 const saving=()=>Math.min(save||0,budget);
-/* the month a person starts with Hamyon only counts the days from that day on, so the daily number is not inflated */
-function mb(y,m){const D=dim(y,m);let days=D;if(start&&start.slice(0,7)===y+"-"+pad(m+1))days=D-(+start.slice(8))+1;const f=days/D,B=budget*f,S=saving()*f;return{B,S,room:B-S,days}}
-/* recurring payments still to come this month are set aside before the daily limit is worked out */
-function upcoming(){const n=new Date(),Y=n.getFullYear(),M=n.getMonth(),ym=Y+"-"+pad(M+1),td=n.getDate();let u=0;
- recs.forEach(r=>{if(r.from>ym)return;const d=Math.min(r.day,dim(Y,M));if(d<=td)return;const id="r"+r.id+"_"+ym;if(rskip.includes(id)||(items||[]).some(x=>x.id===id))return;u+=r.amt});return u}
+/* a budget "month" runs from payday to the day before the next payday (payday 1 = calendar month) */
+let pay=Math.min(31,Math.max(1,+ls.get("hy_pay")||1));
+const kdate=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));
+const pd=(Y,M,P)=>new Date(Y,M,Math.min(P,dim(Y,M)));
+function per(d,k=0,P=pay){const day=new Date(d.getFullYear(),d.getMonth(),d.getDate());let s=pd(day.getFullYear(),day.getMonth(),P);if(day<s)s=pd(day.getFullYear(),day.getMonth()-1,P);
+ if(k)s=pd(s.getFullYear(),s.getMonth()+k,P);const e=pd(s.getFullYear(),s.getMonth()+1,P),sk=dkey(s),ek=dkey(e);
+ return{s,e,sk,ek,len:Math.round((e-s)/864e5),has:x=>x>=sk&&x<ek,idx:x=>Math.round((kdate(x)-s)/864e5)+1}}
+const fmtD=d=>{const t=T[lang];return t.d(d.getDate(),lang==="en"?t.m[d.getMonth()]:(t.mg||t.m)[d.getMonth()])};
+const perName=p=>{const t=T[lang];if(pay===1)return t.m[p.s.getMonth()]+" "+p.s.getFullYear();const l=new Date(p.e);l.setDate(l.getDate()-1);return fmtD(p.s)+" – "+fmtD(l)};
+const perUntil=(p,P=pay)=>{const t=T[lang],M=p.s.getMonth();return P===1?t.rest(lang==="ru"?t.mg[M]:lang==="uz"?t.m[M].toLowerCase():t.m[M]):t.until(fmtD(p.e))};
+/* the period a person starts with Hamyon only counts the days from that day on, so the daily number is not inflated */
+function mb(p){let days=p.len;if(start&&p.has(start))days=p.len-p.idx(start)+1;const f=days/p.len,B=budget*f,S=saving()*f;return{B,S,room:B-S,days}}
+/* recurring payments still to come this period are set aside before the daily limit is worked out */
+function upcoming(p){const tk=dkey(new Date());let u=0;
+ recs.forEach(r=>[0,1].forEach(o=>{const Y=p.s.getFullYear(),M=p.s.getMonth()+o,od=dkey(new Date(Y,M,Math.min(r.day,dim(Y,M)))),ym=od.slice(0,7);
+  if(od<=tk||!p.has(od)||r.from>ym)return;const id="r"+r.id+"_"+ym;if(rskip.includes(id)||(items||[]).some(x=>x.id===id))return;u+=r.amt}));return u}
 
 /* seasons */
 const SEASONS=["winter","spring","summer","autumn"];
@@ -481,12 +511,12 @@ const dayName=k=>{const t=T[lang],n=new Date(),m=+k.slice(5,7)-1;return k===dkey
 const whenDay=()=>{const n=new Date();return when==="t"?dkey(n):when==="y"?dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)):when};
 const monName=i=>{const t=T[lang];return lang==="ru"?t.mp[i]:lang==="uz"?t.m[i].toLowerCase():t.m[i]};
 
-/* month total against the month before; upto = compare only days 1..upto (used for the month in progress) */
-function compare(all,y,m,upto){
- const p=new Date(y,m-1,1),pp=dkey(p).slice(0,8),cp=dkey(new Date(y,m,1)).slice(0,8);let a=0,b=0,has=false;
- all.forEach(e=>{const d=+e.day.slice(8);if(e.day.startsWith(pp)){has=true;if(!upto||d<=upto)b+=e.amt}if(e.day.startsWith(cp)&&(!upto||d<=upto))a+=e.amt});
+/* period total against the period before; upto = compare only its first days (used for the period in progress) */
+function compare(all,p,upto){
+ const q=per(p.s,-1);let a=0,b=0,has=false;
+ all.forEach(e=>{if(q.has(e.day)){has=true;if(!upto||q.idx(e.day)<=upto)b+=e.amt}if(p.has(e.day)&&(!upto||p.idx(e.day)<=upto))a+=e.amt});
  if(!has||!b)return null;const d=Math.abs(a-b),pc=Math.round(d/b*100);
- return {more:a>b,same:pc<1,d,pc,name:monName(p.getMonth())};
+ return {more:a>b,same:pc<1,d,pc,name:pay===1?monName(q.s.getMonth()):T[lang].prevP};
 }
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const cmpText=(c,sofar)=>{const t=T[lang];return cap(c.same?t.same(c.name):t.cmp(c.more,num(c.d)+" "+t.cur,c.pc,c.name,sofar))};
@@ -495,7 +525,7 @@ const cmpText=(c,sofar)=>{const t=T[lang];return cap(c.same?t.same(c.name):t.cmp
 function pastStreak(all,rm){
  if(!all.length)return 0;const by={};let first="9";all.forEach(e=>{by[e.day]=(by[e.day]||0)+e.amt;if(e.day<first)first=e.day});
  const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);let s=0;
- while(dkey(d)>=first&&s<1000){if((by[dkey(d)]||0)>rm/dim(d.getFullYear(),d.getMonth()))break;s++;d.setDate(d.getDate()-1)}
+ while(dkey(d)>=first&&s<1000){if((by[dkey(d)]||0)>rm/per(d).len)break;s++;d.setDate(d.getDate()-1)}
  return s;
 }
 
@@ -508,21 +538,21 @@ function render(){
  $("seasons").innerHTML=SEASONS.map(s=>`<button data-s="${s}" aria-pressed="${s===(peek||seasonNow())}" aria-label="${t.sn[s]}" title="${t.sn[s]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s]}</svg></button>`).join("");
  for(const[a,b]of Object.entries({instT:T[lang].instT,instX:T[lang].instX,instB:T[lang].instB,defHint:T[lang].defHint,repL:T[lang].rep,limS:T[lang].limS,recH:T[lang].recH,shH:T[lang].shH,shD:T[lang].shD,shB:T[lang].shB,shDl:T[lang].shDl}))set(a,b);
  $("qa").placeholder=t.qa;$("qa").setAttribute("aria-label",t.qa);showInst();qaPreview();
- for(const[a,b]of Object.entries({addH:editing?t.edit:t.add,go:editing?t.save:t.go,cancel:t.cancel,savH:t.sav,planS:t.plan,incL:t.inc,savL:t.savM,gnL:t.gn,gaL:t.ga,planGo:t.save,catH:t.cats,histH:t.hist,undo:t.undo,fMonthL:t.inMonth,fDaysL:t.days,fKeptL:t.kept,wT:t.tod,wY:t.yes,sampleNote:t.sample,store:t.local,exp:t.exp,impL:t.imp,recL:t.rec,insL:t.insL}))set(a,b);
+ for(const[a,b]of Object.entries({addH:editing?t.edit:t.add,go:editing?t.save:t.go,cancel:t.cancel,savH:t.sav,planS:t.plan,incL:t.inc,savL:t.savM,gnL:t.gn,gaL:t.ga,planGo:t.save,catH:t.cats,histH:t.hist,undo:t.undo,fMonthL:pay===1?t.inMonth:t.inPer,moreS:t.moreS,qaL:t.qaL,payL:t.payL,fDaysL:t.days,fKeptL:t.kept,wT:t.tod,wY:t.yes,sampleNote:t.sample,store:t.local,exp:t.exp,impL:t.imp,recL:t.rec,insL:t.insL}))set(a,b);
  $("amt").setAttribute("aria-label",t.amount);$("wD").setAttribute("aria-label",t.date);$("mP").setAttribute("aria-label",t.prev);$("mX").setAttribute("aria-label",t.next);$("fab").setAttribute("aria-label",t.add);
  $("note").placeholder=t.note;$("note").setAttribute("aria-label",t.note);$("gn").placeholder=t.gnp;$("cancel").hidden=!editing;$("sampleNote").hidden=!isSample();
  document.querySelectorAll(".cur").forEach(e=>e.textContent=t.cur);
 
  /* this month: salary - savings - spent before today, shared over the days left */
- const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.getDate(),D=dim(y,m),all=shown(),MB=mb(y,m),S=MB.S,room=MB.room,up=upcoming(),fullRoom=budget-saving();
- const pre=y+"-"+pad(m+1)+"-",tk=dkey(now);let spent=0,tdy=0;
- all.forEach(e=>{if(e.day.startsWith(pre)){spent+=e.amt;if(e.day===tk)tdy+=e.amt}});
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),tk=dkey(now),cp=per(now),today=cp.idx(tk),D=cp.len,all=shown(),MB=mb(cp),S=MB.S,room=MB.room,up=upcoming(cp),fullRoom=budget-saving();
+ let spent=0,tdy=0;
+ all.forEach(e=>{if(cp.has(e.day)){spent+=e.amt;if(e.day===tk)tdy+=e.amt}});
  const dl=D-today+1,lim=Math.max(0,(room-(spent-tdy)-up)/dl),left=lim-tdy;curLeft=left;
  set("leftLbl",left<0?t.over:t.left);$("left").innerHTML=num(Math.abs(left))+"<small>"+esc(t.cur)+"</small>";
  $("hero").classList.toggle("over",left<0);
  $("prog").style.width=(lim>0?Math.min(100,tdy/lim*100):tdy>0?100:0)+"%";
  set("ofl",left<0&&dl>1?t.tmr(num(Math.max(0,(room-spent-up)/(dl-1)))+" "+t.cur):t.ofl(num(tdy),num(lim)+" "+t.cur));
- set("sum",MB.days<D?t.firstM(num(room)+" "+t.cur,lang==="ru"?t.mg[m]:lang==="uz"?t.m[m].toLowerCase():t.m[m]):t.sum(num(budget),S?num(S):0,num(room)));
+ set("sum",MB.days<D?t.firstM(num(room)+" "+t.cur,perUntil(cp)):t.sum(num(budget),S?num(S):0,num(room)));
  set("howS",t.howS);set("howT",t.how(num(room),num(spent-tdy),up?num(up):0,dl,num(lim)+" "+t.cur));
  $("upc").hidden=!up;if(up)$("upc").innerHTML=`🧾 <span>${esc(t.upc(num(up)+" "+t.cur))}</span>`;
  const eaten=Math.min(S,Math.max(0,spent-room)),kept=S-eaten,free=Math.max(0,room-spent-up);
@@ -535,14 +565,14 @@ function render(){
  if(!isSample()&&MS.includes(st)&&ls.get("hy_cel")!==st+tk){ls.set("hy_cel",st+tk);setTimeout(()=>{toast("🎉 "+t.ms(st),false,"good");confetti()},400)}
 
  /* this month so far vs the same days last month */
- const c=compare(all,y,m,today);
+ const c=compare(all,cp,today);
  $("cmp").hidden=!c;if(c){$("cmp").className="pill"+(c.same?"":c.more?" up":" down");$("cmp").innerHTML=(c.same?"":ARROW[c.more?"up":"down"])+`<span>${esc(cmpText(c,true))}</span>`}
 
  /* daily insight: changes every day */
- const doy=Math.floor((now-new Date(y,0,0))/864e5),mon0=all.filter(e=>e.day.startsWith(pre)),byc={};mon0.forEach(e=>byc[e.cat]=(byc[e.cat]||0)+e.amt);
+ const doy=Math.floor((now-new Date(y,0,0))/864e5),mon0=all.filter(e=>cp.has(e.day)),byc={};mon0.forEach(e=>byc[e.cat]=(byc[e.cat]||0)+e.amt);
  const ins=t.tips.map((x,i)=>[TIPI[i],x]).concat(t.more),top=Object.entries(byc).sort((a,b)=>b[1]-a[1])[0];
  if(top&&today>3)ins.push([EM[top[0]],t.topCat(t.c[top[0]]||top[0],num(top[1])+" "+t.cur)]);
- if(today>3&&spent)ins.push(["📊",t.avgDay(num(spent/today)+" "+t.cur,num(room/D)+" "+t.cur)]);
+ if(today>3&&spent)ins.push(["📊",t.avgDay(num(spent/today)+" "+t.cur,num(room/MB.days)+" "+t.cur)]);
  const pick=ins[(doy*5)%ins.length];set("insI",pick[0]);set("insT",pick[1]);
 
  /* savings card */
@@ -553,7 +583,7 @@ function render(){
  set("stat",spent>=MB.B&&MB.B>0?t.gone:!S?t.none:eaten?t.eat(num(eaten),num(kept)):t.ok);$("stat").className="stat"+(eaten||spent>=MB.B&&MB.B>0?" bad":"");
  let g="";if(goal.a>0&&saving()>0){const n=Math.ceil(goal.a/saving()),e=new Date(y,m+n-1,1);g=t.goal(goal.n,n,(lang==="en"?t.m[e.getMonth()]+" "+e.getFullYear():lang==="ru"?t.m[e.getMonth()].toLowerCase()+" "+e.getFullYear():e.getFullYear()+"-yil "+t.m[e.getMonth()].toLowerCase()))}
  set("goalTxt",g);
- if(!$("plan").contains(document.activeElement)&&!dirty){$("inc").value=num(budget);$("sav").value=saving()?num(saving()):"";$("gn").value=goal.n;$("ga").value=goal.a?num(goal.a):""}
+ if(!$("plan").contains(document.activeElement)&&!dirty){$("inc").value=num(budget);$("payI").value=pay;$("sav").value=saving()?num(saving()):"";$("gn").value=goal.n;$("ga").value=goal.a?num(goal.a):""}
  planHint();
 
  /* add form */
@@ -565,44 +595,44 @@ function render(){
  const other=when!=="t"&&when!=="y";$("wT").setAttribute("aria-pressed",when==="t");$("wY").setAttribute("aria-pressed",when==="y");
  $("wD").max=tk;$("wD").value=other?when:"";$("wD").className=other?"on":"";
 
- /* chosen month: days, categories, history */
- const first=all.reduce((a,e)=>e.day<a?e.day:a,tk),minOff=(+first.slice(0,4)-y)*12+(+first.slice(5,7)-1-m);off=Math.max(minOff,Math.min(0,off));
- const v=new Date(y,m+off,1),vp=dkey(v).slice(0,8),vd=dim(v.getFullYear(),v.getMonth()),mon=all.filter(e=>e.day.startsWith(vp)),cur=off===0;
- const tot=mon.reduce((a,e)=>a+e.amt,0);set("mN",t.m[v.getMonth()]+" "+v.getFullYear());$("mP").disabled=off<=minOff;$("mX").disabled=cur;
+ /* chosen period: days, categories, history */
+ const first=all.reduce((a,e)=>e.day<a?e.day:a,tk);let minOff=0;while(minOff>-240&&per(now,minOff).sk>first)minOff--;off=Math.max(minOff,Math.min(0,off));
+ const vP=per(now,off),vd=vP.len,mon=all.filter(e=>vP.has(e.day)),cur=off===0;
+ const tot=mon.reduce((a,e)=>a+e.amt,0);set("mN",perName(vP));$("mP").disabled=off<=minOff;$("mX").disabled=cur;
  set("dayH",t.month+": "+num(tot));
- const vc=cur?null:compare(all,v.getFullYear(),v.getMonth(),0);$("vc").hidden=!vc;
+ const vc=cur?null:compare(all,vP,0);$("vc").hidden=!vc;
  if(vc){$("vc").textContent=(vc.same?"":vc.more?"↑ ":"↓ ")+cmpText(vc,false);$("vc").className="vc"+(vc.same?"":vc.more?" up":" down")}
- const per=Array(vd+1).fill(0);mon.forEach(e=>per[+e.day.slice(8)]+=e.amt);
- const avg=cur?room/MB.days:fullRoom/vd,mx=Math.max(cur?avg*1.35:1,...per);let h="";
- for(let d=1;d<=vd;d++){const fut=cur&&d>today,c=fut?"fut":cur&&per[d]>avg?"over":cur&&d===today?"now":"";h+=`<i class="${c}" style="height:${fut||!per[d]?"2px":Math.max(2,per[d]/mx*100)+"%"}" title="${d}: ${num(per[d])}"></i>`}
+ const pdy=Array(vd+1).fill(0);mon.forEach(e=>pdy[vP.idx(e.day)]+=e.amt);
+ const avg=cur?room/MB.days:fullRoom/vd,mx=Math.max(cur?avg*1.35:1,...pdy);let h="";const dn=i=>{const d=new Date(vP.s);d.setDate(d.getDate()+i-1);return d.getDate()};
+ for(let d=1;d<=vd;d++){const fut=cur&&d>today,c=fut?"fut":cur&&pdy[d]>avg?"over":cur&&d===today?"now":"";h+=`<i class="${c}" style="height:${fut||!pdy[d]?"2px":Math.max(2,pdy[d]/mx*100)+"%"}" title="${dn(d)}: ${num(pdy[d])}"></i>`}
  if(cur)h+=`<div class="avg" style="bottom:${avg/mx*100}%"><span class="nw">${esc(t.avg)} ${num(avg)}</span></div>`;
- $("days").innerHTML=h;set("dlMid",Math.ceil(vd/2));set("dlEnd",vd);
+ $("days").innerHTML=h;set("dl1",dn(1));set("dlMid",dn(Math.ceil(vd/2)));set("dlEnd",dn(vd));
  const by={};mon.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amt);if(cur)for(const c in lims)if(lims[c]>0&&!by[c])by[c]=0;
  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),none=`<p class="muted">${esc(t.empty)}</p>`,top1=Math.max(1,...rows.map(r=>r[1]));
  $("cats").innerHTML=rows.map(([c,a])=>{const L=cur&&lims[c]>0?lims[c]:0,r=L?a/L:a/top1,k=L?(r>=1?"bad":r>=.8?"warn":""):"";
   return `<div class="cat"><span class="em" aria-hidden="true">${EM[c]||"📦"}</span><span>${esc(t.c[c]||c)}</span><div class="tr"><i class="${k}" style="width:${Math.min(100,r*100)}%"></i></div><span class="nw">${num(a)}${L?`<span class="lim"> / ${num(L)}</span>`:""}</span></div>`}).join("")||none;
  if(!$("limF").contains(document.activeElement))$("limF").innerHTML=CATS.filter(c=>c!=="other").map(c=>`<label><span>${EM[c]} ${esc(t.c[c])}</span><input class="f" data-l="${c}" inputmode="numeric" placeholder="0" value="${lims[c]?num(lims[c]):""}"></label>`).join("")+`<button class="go">${esc(t.limSave)}</button>`;
  $("recs").innerHTML=recs.length?recs.map(r=>`<div class="rrow"><span class="em" aria-hidden="true">${EM[r.cat]||"📦"}</span><span class="t">${esc(t.c[r.cat]||r.cat)}${r.note?` · ${esc(r.note)}`:""}<small>${esc(t.recDay(r.day))}</small></span><b class="nw">${num(r.amt)}</b><button type="button" data-rx="${esc(r.id)}" aria-label="${esc(t.recDel)}" title="${esc(t.recDel)}">×</button></div>`).join(""):`<p class="muted">${esc(t.recNone)}</p>`;
- drawCard(v,mon,tot,cur,vc||(cur?c:null),best);
+ drawCard(vP,mon,tot,cur,vc||(cur?c:null),best);
  const gr={};mon.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.ts-a.ts).forEach(e=>(gr[e.day]=gr[e.day]||[]).push(e));const sm=isSample();
  $("list").innerHTML=Object.keys(gr).map(d=>`<div class="day"><div class="dh"><span>${esc(dayName(d))}</span><span class="nw">${num(gr[d].reduce((a,e)=>a+e.amt,0))}</span></div>`+gr[d].map(e=>`<div class="row"><button class="e" data-ed="${esc(e.id)}" ${sm?"disabled":`title="${esc(t.edit)}"`}><span class="em" aria-hidden="true">${EM[e.cat]||"📦"}</span><span class="t">${esc(t.c[e.cat]||e.cat)}${e.note?`<em>${esc(e.note)}</em>`:""}</span><b class="nw">${num(e.amt)}</b></button>${sm?"":`<button class="x" data-del="${esc(e.id)}" aria-label="${esc(t.remove)}">×</button>`}</div>`).join("")+"</div>").join("")||none;
 }
 function renderWelcome(){
- const t=T[lang],set=(id,v)=>$(id).textContent=v,n=new Date(),D=dim(n.getFullYear(),n.getMonth()),dl=D-n.getDate()+1;
- for(const k of["welT","welLead","welQ1","welH1","welQ2","welGo","welPriv","welBak"])set(k,t[k]);
+ const t=T[lang],set=(id,v)=>$(id).textContent=v,n=new Date(),wp=per(n,0,wPay),D=wp.len,dl=D-wp.idx(dkey(n))+1;
+ for(const k of["welT","welLead","welQ1","welH1","welQ2","welQ3","welH3","welGo","welPriv","welBak"])set(k,t[k]);
+ $("welPay").innerHTML=[1,5,10,15,20,25].map(d=>`<button type="button" data-wd="${d}" aria-pressed="${wPay===d}">${d}</button>`).join("");
  if(document.activeElement!==$("welInc"))$("welInc").value=wInc?num(wInc):"";$("welInc").setAttribute("aria-label",t.welQ1);
  $("welAmts").innerHTML=[1000000,2000000,3000000,5000000].map(a=>`<button type="button" class="nw" data-wa="${a}" aria-pressed="${wInc===a}">${num(a)}</button>`).join("");
  const sv=wSavNow();if(document.activeElement!==$("welSav"))$("welSav").value=sv?num(sv):"";$("welSav").setAttribute("aria-label",t.welQ2);
  $("welPct").innerHTML=[0,...savOpts(wInc)].map(v=>`<button type="button" class="nw" data-wp="${v}" aria-pressed="${sv===v}">${v?num(v):esc(t.wNo)}</button>`).join("");
  const room=wInc-sv;$("welGo").disabled=!wInc||sv>=wInc;$("welPrev").hidden=!wInc;
- if(wInc){const mn=lang==="ru"?t.mg[n.getMonth()]:lang==="uz"?t.m[n.getMonth()].toLowerCase():t.m[n.getMonth()];
-  $("welPrev").innerHTML=t.wPrev(esc(num(room/D)+" "+t.cur))+(dl<D?"<small>"+esc(t.wPart(num(room*dl/D)+" "+t.cur,mn))+"</small>":"")}
+ if(wInc)$("welPrev").innerHTML=t.wPrev(esc(num(room/D)+" "+t.cur))+(dl<D?"<small>"+esc(t.wPart(num(room*dl/D)+" "+t.cur,perUntil(wp,wPay)))+"</small>":"");
 }
 let dirty=false;
 function planHint(){
  const t=T[lang],i=parse($("inc").value),s=parse($("sav").value),n=new Date(),bad=!i||s>=i;
  $("pct").innerHTML=savOpts(i).map(v=>`<button type="button" class="nw" data-p="${v}" aria-pressed="${s===v}">${num(v)}</button>`).join("");
- $("planT").textContent=bad?t.bad:t.per(num((i-s)/dim(n.getFullYear(),n.getMonth())));$("planT").className="stat"+(bad?" bad":"");$("planGo").disabled=bad;
+ $("planT").textContent=bad?t.bad:t.per(num((i-s)/per(n).len));$("planT").className="stat"+(bad?" bad":"");$("planGo").disabled=bad;
 }
 function keepLocal(){ls.set("hy_items",items)}
 /* recurring payments: each rule adds its expense once a month, on its day, from the month it was made; deleted copies stay deleted */
@@ -637,15 +667,15 @@ function showInst(){const t=T[lang];$("inst").hidden=standalone()||!!ls.get("hy_
 const CARD={winter:["#14306b","#2c5aa3","#f3bfc6"],spring:["#a3285c","#d9578a","#ffe3ea"],summer:["#075a75","#0a788f","#ffdc8c"],autumn:["#561c30","#9c3b2c","#f8bd62"]};
 let cardName="";
 function drawCard(v,mon,tot,cur,cmp,best){
- const cv=$("sc"),x=cv.getContext("2d"),t=T[lang],W=1080,H=1350,P=CARD[peek||seasonNow()],F="Onest, system-ui, sans-serif";
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,P[0]);g.addColorStop(.7,P[1]);g.addColorStop(1,P[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const cv=$("sc"),x=cv.getContext("2d"),t=T[lang],W=1080,H=1350,PC=CARD[peek||seasonNow()],F="Onest, system-ui, sans-serif";
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,PC[0]);g.addColorStop(.7,PC[1]);g.addColorStop(1,PC[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle="rgba(255,255,255,.06)";x.beginPath();x.arc(W-80,180,300,0,7);x.fill();x.beginPath();x.arc(80,H-120,220,0,7);x.fill();
  x.fillStyle="#fff";x.textBaseline="alphabetic";const fx=(w,sz)=>x.font=`${w} ${sz}px ${F}`;
  fx(800,58);x.fillText("Hamyon",90,150);
- fx(600,44);x.globalAlpha=.85;const mn=t.m[v.getMonth()]+" "+v.getFullYear()+(cur?" · "+t.soFar:"");x.fillText(mn,90,225);x.globalAlpha=1;
+ fx(600,44);x.globalAlpha=.85;const mn=perName(v)+(cur?" · "+t.soFar:"");x.fillText(mn,90,225);x.globalAlpha=1;
  fx(500,40);x.globalAlpha=.85;x.fillText(t.spentL,90,400);x.globalAlpha=1;
  fx(800,132);const sv=num(tot);x.fillText(sv,86,535);const sw=x.measureText(sv).width;fx(700,44);x.fillText(t.cur,100+sw,535);
- const left=mb(v.getFullYear(),v.getMonth()).B-tot;fx(500,40);x.globalAlpha=.85;x.fillText(left>=0?t.savedL:t.overL,90,660);x.globalAlpha=1;
+ const left=mb(v).B-tot;fx(500,40);x.globalAlpha=.85;x.fillText(left>=0?t.savedL:t.overL,90,660);x.globalAlpha=1;
  fx(800,96);const lv=num(Math.abs(left));x.fillText(lv,86,760);const lw=x.measureText(lv).width;fx(700,38);x.fillText(t.cur,100+lw,760);
  const by={};mon.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amt);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
  const line=(y,em,txt)=>{fx(600,36);const ws=txt.split(" "),ls2=[""];ws.forEach(w=>{const tr=(ls2[ls2.length-1]+" "+w).trim();if(x.measureText(tr).width>W-300&&ls2[ls2.length-1])ls2.push(w);else ls2[ls2.length-1]=tr});
@@ -655,7 +685,7 @@ function drawCard(v,mon,tot,cur,cmp,best){
  if(best>0)y=line(y,"🔥",t.bestL(best));
  if(cmp)y=line(y,cmp.same?"⚖️":cmp.more?"📈":"📉",cmpText(cmp,cur));
  fx(600,34);x.globalAlpha=.9;x.fillText("hamyon-app.github.io",90,H-70);x.globalAlpha=1;
- cardName="hamyon-"+dkey(v).slice(0,7)+".png";
+ cardName="hamyon-"+v.sk+".png";
 }
 function cardBlob(){return new Promise(r=>$("sc").toBlob(r,"image/png"))}
 function dlCard(b){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=cardName;document.body.appendChild(a);a.click();a.remove()}
@@ -664,12 +694,12 @@ function remove(id){items=(items||[]).filter(x=>x.id!==id);keepLocal();render()}
 function drop(id){const e=items.find(x=>x.id===id);if(!e)return;if(editing&&editing.id===id)stopEdit();
  if(id[0]==="r"&&!rskip.includes(id)){rskip.push(id);saveSettings()}remove(id);
  toast(T[lang].del+": "+num(e.amt)+" "+T[lang].cur,()=>{rskip=rskip.filter(k=>k!==id);saveSettings();put(e)});}
-function saveSettings(){ls.set("hy_budget",budget);ls.set("hy_lang",lang);ls.set("hy_save",save);ls.set("hy_goal",goal);ls.set("hy_lims",lims);ls.set("hy_defs",defs);ls.set("hy_recs",recs);ls.set("hy_rskip",rskip)}
-function stopEdit(){editing=null;when="t";$("amt").value="";$("note").value="";$("go").disabled=true}
+function saveSettings(){ls.set("hy_pay",pay);ls.set("hy_budget",budget);ls.set("hy_lang",lang);ls.set("hy_save",save);ls.set("hy_goal",goal);ls.set("hy_lims",lims);ls.set("hy_defs",defs);ls.set("hy_recs",recs);ls.set("hy_rskip",rskip)}
+function stopEdit(){editing=null;when="t";$("more").open=false;$("amt").value="";$("note").value="";$("go").disabled=true}
 /* a new expense: save it, then tell the person straight away what it did to today's limit */
-function catSpent(c,day){const p=day.slice(0,8);return (items||[]).filter(e=>e.cat===c&&e.day.startsWith(p)).reduce((a,e)=>a+e.amt,0)}
+function catSpent(c,day){const p=per(kdate(day));return (items||[]).filter(e=>e.cat===c&&p.has(e.day)).reduce((a,e)=>a+e.amt,0)}
 function addNew(x){
- const L=lims[x.cat]||0,cm=x.day.slice(0,7)===dkey(new Date()).slice(0,7),before=L&&cm?catSpent(x.cat,x.day):0;
+ const L=lims[x.cat]||0,cm=per(new Date()).has(x.day),before=L&&cm?catSpent(x.cat,x.day):0;
  put(x);const t=T[lang],after=L&&cm?catSpent(x.cat,x.day):0,cn=t.c[x.cat]||x.cat;
  if(L&&cm&&after>L&&before<=L)return toast("⚠️ "+t.limOver(cn,num(after-L)+" "+t.cur),()=>remove(x.id),"bad");
  if(L&&cm&&after>=L*.8&&before<L*.8)return toast("⚠️ "+t.limNear(cn,Math.round(after/L*100)),()=>remove(x.id),"bad");$("hero").classList.remove("bump");void $("hero").offsetWidth;$("hero").classList.add("bump");
@@ -706,11 +736,11 @@ $("f").addEventListener("submit",e=>{e.preventDefault();
  if(old)put(x);else{addNew(x);$("amt").focus()}});
 $("cancel").addEventListener("click",()=>{stopEdit();render()});
 $("list").addEventListener("click",e=>{const d=e.target.closest("[data-del]"),b=e.target.closest("[data-ed]");if(d)return drop(d.dataset.del);if(!b||isSample())return;
- const x=items.find(i=>i.id===b.dataset.ed);if(!x)return;editing=x;cat=x.cat;when=x.day===dkey(new Date())?"t":x.day;$("amt").value=num(x.amt);$("note").value=x.note||"";$("go").disabled=false;render();$("addCard").scrollIntoView({block:"start"});$("amt").focus({preventScroll:true})});
+ const x=items.find(i=>i.id===b.dataset.ed);if(!x)return;editing=x;cat=x.cat;when=x.day===dkey(new Date())?"t":x.day;$("amt").value=num(x.amt);$("note").value=x.note||"";$("go").disabled=false;$("more").open=when!=="t"||!!x.note;render();$("addCard").scrollIntoView({block:"start"});$("amt").focus({preventScroll:true})});
 $("undo").addEventListener("click",()=>{if(undoFn){const f=undoFn;undoFn=null;f()}$("toast").classList.remove("on")});
 $("plan").addEventListener("input",()=>{dirty=true;planHint()});
 $("pct").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(!p)return;dirty=true;const v=+p.dataset.p;$("sav").value=v?num(v):"";planHint()});
-$("plan").addEventListener("submit",e=>{e.preventDefault();const i=parse($("inc").value),s=parse($("sav").value);if(!i||s>=i)return;budget=i;save=s;goal={n:$("gn").value.trim().slice(0,30),a:parse($("ga").value)};dirty=false;document.activeElement.blur();$("planD").open=false;saveSettings();render()});
+$("plan").addEventListener("submit",e=>{e.preventDefault();const i=parse($("inc").value),s=parse($("sav").value);if(!i||s>=i)return;budget=i;save=s;pay=Math.min(31,Math.max(1,parse($("payI").value)||1));off=0;goal={n:$("gn").value.trim().slice(0,30),a:parse($("ga").value)};dirty=false;document.activeElement.blur();$("planD").open=false;saveSettings();render()});
 $("mP").addEventListener("click",()=>{off--;render()});$("mX").addEventListener("click",()=>{off++;render()});
 $("langs").addEventListener("click",e=>{const l=e.target.dataset.l;if(l){lang=l;saveSettings();render()}});
 $("seasons").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){peek=b.dataset.s===seasonNow()?null:b.dataset.s;render()}});
@@ -747,9 +777,10 @@ $("welAmts").addEventListener("click",e=>{const b=e.target.closest("[data-wa]");
 $("welPct").addEventListener("click",e=>{const b=e.target.closest("[data-wp]");if(b){wSav=+b.dataset.wp;renderWelcome()}});
 $("welSav").addEventListener("input",e=>{wSav=parse(e.target.value);e.target.value=wSav?num(wSav):"";renderWelcome()});
 $("welBak").addEventListener("click",()=>$("imp").click());
-$("welF").addEventListener("submit",e=>{e.preventDefault();if(!wInc)return;if(wSavNow()>=wInc)return;budget=wInc;save=wSavNow();
+$("welPay").addEventListener("click",e=>{const b=e.target.closest("[data-wd]");if(b){wPay=+b.dataset.wd;renderWelcome()}});
+$("welF").addEventListener("submit",e=>{e.preventDefault();if(!wInc)return;if(wSavNow()>=wInc)return;budget=wInc;save=wSavNow();pay=wPay;
  start=dkey(new Date());ls.set("hy_start",start);$("planD").open=false;saveSettings();render();window.scrollTo(0,0);toast(T[lang].wDone,false,"good");setTimeout(()=>$("qa").focus({preventScroll:true}),300)});
-$("exp").addEventListener("click",()=>{const data=JSON.stringify({app:"hamyon",v:4,start,budget,save,goal,lims,defs,recs,rskip,items:items||[]});
+$("exp").addEventListener("click",()=>{const data=JSON.stringify({app:"hamyon",v:5,start,pay,budget,save,goal,lims,defs,recs,rskip,items:items||[]});
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="hamyon-backup-"+dkey(new Date())+".json";document.body.appendChild(a);a.click();a.remove()});
 $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(d.app!=="hamyon"||!Array.isArray(d.items))throw 0;
@@ -757,7 +788,7 @@ $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)ret
   if(+d.budget>0)budget=+d.budget;if(typeof d.save==="number"&&d.save>=0)save=d.save;if(d.goal)goal={n:String(d.goal.n||"").slice(0,30),a:+d.goal.a||0};
   const okc=o=>{const r={};if(o&&typeof o==="object")for(const k of CATS)if(+o[k]>0)r[k]=+o[k];return r};lims=okc(d.lims);defs=okc(d.defs);
   recs=Array.isArray(d.recs)?d.recs.filter(r=>r&&r.id&&+r.amt>0&&/^\d{4}-\d\d$/.test(r.from)).map(r=>({id:String(r.id),amt:+r.amt,cat:CATS.includes(r.cat)?r.cat:"other",note:String(r.note||"").slice(0,60),day:Math.min(31,Math.max(1,+r.day||1)),from:r.from})):[];
-  rskip=Array.isArray(d.rskip)?d.rskip.map(String):[];start=/^\d{4}-\d\d-\d\d$/.test(d.start)?d.start:null;ls.set("hy_start",start);
+  rskip=Array.isArray(d.rskip)?d.rskip.map(String):[];start=/^\d{4}-\d\d-\d\d$/.test(d.start)?d.start:null;ls.set("hy_start",start);pay=Math.min(31,Math.max(1,+d.pay||1));
   stopEdit();dirty=false;keepLocal();saveSettings();render();toast(T[lang].impOk)}catch(err){toast(T[lang].impBad)}
  e.target.value=""});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

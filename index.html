@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hamyon — kunlik xarajatlar hisobi va byudjet | Учёт расходов</title>
-<meta name="description" content="Hamyon — bepul kunlik xarajatlar hisobi ilovasi. Oylik byudjetni kiriting va bugun qancha soʻm sarflash mumkinligini biling. Бесплатный учёт расходов в сумах. Free daily budget app for Uzbekistan.">
+<title>Hamyon — kirim-chiqim va xarajatlar hisobi ilovasi | Учёт расходов</title>
+<meta name="description" content="Bepul kirim-chiqim ilovasi: oylik daromadingizni kiriting, xarajatlarni yozib boring va bugun qancha soʻm sarflash mumkinligini biling. Roʻyxatdan oʻtish shart emas, internetsiz ham ishlaydi.">
 <meta name="google-site-verification" content="ThSwbJ6qlftFS8d_eq36L83s40kN1vFQJLTnkptEWqs">
 <link rel="canonical" href="https://hamyon-app.github.io/">
+<link rel="alternate" hreflang="uz" href="https://hamyon-app.github.io/">
+<link rel="alternate" hreflang="ru" href="https://hamyon-app.github.io/ru/">
+<link rel="alternate" hreflang="x-default" href="https://hamyon-app.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hamyon — kunlik xarajatlar hisobi">
+<meta property="og:title" content="Hamyon — kirim-chiqim va xarajatlar hisobi">
 <meta property="og:description" content="Bugun qancha sarflash mumkinligini biling. Bepul, oflayn ishlaydi. Учёт расходов в сумах.">
 <meta property="og:url" content="https://hamyon-app.github.io/">
 <meta property="og:image" content="https://hamyon-app.github.io/preview.png">
@@ -321,13 +324,13 @@ body.setup .bk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:
 .bk button,.imp{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:0 16px;min-height:44px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;cursor:pointer}
 .imp:focus-within{outline:3px solid var(--pri);outline-offset:2px}.imp input{position:absolute;opacity:0;width:1px;height:1px}
 .about{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px) 100px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;font-size:14px;color:var(--mute)}
-.about h2{font-size:15px;color:var(--ink);margin:0 0 4px}.about p{margin:0}
+.about a{color:inherit;display:inline-block;padding:12px 0;margin:-12px 0}.about h2{font-size:15px;color:var(--ink);margin:0 0 4px}.about p{margin:0}
 @media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer class="about">
- <div lang="uz"><h2>Hamyon — kunlik xarajatlar hisobi</h2><p>Bepul byudjet ilovasi: oylik byudjetingizni kiriting, xarajatlarni soʻmda yozib boring va bugun qancha sarflash mumkinligini biling. Nasiya, kommunal toʻlovlar va boshqa toifalar. Telefonga oʻrnatiladi va internetsiz ishlaydi.</p></div>
- <div lang="ru"><h2>Hamyon — учёт расходов в сумах</h2><p>Бесплатное приложение для бюджета: задайте бюджет на месяц, записывайте расходы и узнайте, сколько можно потратить сегодня. Рассрочка, счета и другие категории. Устанавливается на телефон и работает без интернета.</p></div>
- <div lang="en"><h2>Hamyon — daily budget app</h2><p>A free expense tracker for Uzbekistan: set a monthly budget, log spending in so'm, and see how much you can still spend today. Installs on your phone and works offline.</p></div>
+ <div lang="uz"><h2>Kirim-chiqim va xarajatlar hisobi</h2><p>Hamyon — bepul kirim chiqim ilovasi. Oylik daromadingizni bir marta kiriting, xarajatlarni soʻmda yozib boring, ilova esa bugun qancha sarflash mumkinligini koʻrsatadi. Xarajatlarni hisoblash uchun daftar yoki jadval kerak emas.</p></div>
+ <div lang="uz"><h2>Xarajatlarni nazorat qilish</h2><p>Pul qayerga ketayotganini toifalar boʻyicha koʻring: oziq-ovqat, transport, kommunal, nasiya. Jamgʻarmani oldindan ajratib qoʻying va har bir toifaga oylik chegara belgilang. Telefonga oʻrnatiladi, internetsiz ham ishlaydi.</p></div>
+ <div lang="ru"><h2><a href="ru/">Hamyon на русском</a></h2><p>Бесплатное приложение для учёта расходов в сумах: узнайте, сколько можно потратить сегодня.</p><h2 lang="en" style="margin-top:14px">Hamyon in English</h2><p lang="en">A free expense tracker for Uzbekistan. Tap EN at the top to switch.</p></div>
 </footer>
 <button class="fab" id="fab" aria-label="+">+</button>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo"></button></div>
@@ -449,8 +452,10 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 
 /* budget = salary (name kept so older saved data still loads); save = monthly savings, null until chosen */
-let lang=ls.get("hy_lang")||"uz",budget=ls.get("hy_budget")||3000000,save=ls.get("hy_save"),goal=ls.get("hy_goal")||{n:"",a:0};
-if(!T[lang])lang="uz";
+/* the Russian page (ru/) remembers its own language, so opening it never changes the main page */
+const RU=document.documentElement.dataset.page==="ru",LK=RU?"hy_lang_ru":"hy_lang";
+let lang=ls.get(LK)||(RU?"ru":"uz"),budget=ls.get("hy_budget")||3000000,save=ls.get("hy_save"),goal=ls.get("hy_goal")||{n:"",a:0};
+if(!T[lang])lang=RU?"ru":"uz";
 let cat="food",when="t",editing=null,off=0,peek=null;
 let lims=ls.get("hy_lims")||{},defs=ls.get("hy_defs")||{},recs=ls.get("hy_recs")||[],rskip=ls.get("hy_rskip")||[],deferred=null;
 let items=null,undoFn=null,toastTimer=0,curLeft=0,curStreak=0,start=ls.get("hy_start"),wInc=0,wSav=null,wPay=1;
@@ -713,7 +718,7 @@ function remove(id){items=(items||[]).filter(x=>x.id!==id);keepLocal();render()}
 function drop(id){const e=items.find(x=>x.id===id);if(!e)return;if(editing&&editing.id===id)stopEdit();
  if(id[0]==="r"&&!rskip.includes(id)){rskip.push(id);saveSettings()}remove(id);
  toast(T[lang].del+": "+num(e.amt)+" "+T[lang].cur,()=>{rskip=rskip.filter(k=>k!==id);saveSettings();put(e)});}
-function saveSettings(){ls.set("hy_pay",pay);ls.set("hy_budget",budget);ls.set("hy_lang",lang);ls.set("hy_save",save);ls.set("hy_goal",goal);ls.set("hy_lims",lims);ls.set("hy_defs",defs);ls.set("hy_recs",recs);ls.set("hy_rskip",rskip)}
+function saveSettings(){ls.set("hy_pay",pay);ls.set("hy_budget",budget);ls.set(LK,lang);ls.set("hy_save",save);ls.set("hy_goal",goal);ls.set("hy_lims",lims);ls.set("hy_defs",defs);ls.set("hy_recs",recs);ls.set("hy_rskip",rskip)}
 function stopEdit(){editing=null;when="t";$("more").open=false;$("amt").value="";$("note").value="";$("go").disabled=true}
 /* a new expense: save it, then tell the person straight away what it did to today's limit */
 function catSpent(c,day){const p=per(kdate(day));return (items||[]).filter(e=>e.cat===c&&p.has(e.day)).reduce((a,e)=>a+e.amt,0)}
@@ -763,7 +768,7 @@ $("plan").addEventListener("input",()=>{dirty=true;planHint()});
 $("pct").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(!p)return;dirty=true;const v=+p.dataset.p;$("sav").value=v?num(v):"";planHint()});
 $("plan").addEventListener("submit",e=>{e.preventDefault();const i=parse($("inc").value),s=parse($("sav").value);if(!i||s>=i)return;budget=i;save=s;pay=Math.min(31,Math.max(1,parse($("payI").value)||1));off=0;goal={n:$("gn").value.trim().slice(0,30),a:parse($("ga").value)};dirty=false;document.activeElement.blur();$("planD").open=false;saveSettings();render()});
 $("mP").addEventListener("click",()=>{off--;render()});$("mX").addEventListener("click",()=>{off++;render()});
-$("langs").addEventListener("click",e=>{const l=e.target.dataset.l;if(l){lang=l;ls.set("hy_lang",lang);render()}});
+$("langs").addEventListener("click",e=>{const l=e.target.dataset.l;if(l){lang=l;ls.set(LK,lang);render()}});
 $("seasons").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){peek=b.dataset.s===seasonNow()?null:b.dataset.s;render()}});
 $("limF").addEventListener("input",e=>{const i=e.target.closest("[data-l]");if(i){const v=parse(i.value);i.value=v?num(v):""}});
 $("limF").addEventListener("submit",e=>{e.preventDefault();lims={};$("limF").querySelectorAll("[data-l]").forEach(i=>{const v=parse(i.value);if(v)lims[i.dataset.l]=v});
